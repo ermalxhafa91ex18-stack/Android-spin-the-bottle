@@ -271,6 +271,7 @@ class MainActivity : Activity() {
                 val body = JSONObject()
                     .put("playerName", playerName.take(32))
                     .put("guestToken", guestToken)
+                    .put("deviceId", deviceId)
                     .toString()
                 connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body) }
                 val stream = if (connection.responseCode in 200..299) {
