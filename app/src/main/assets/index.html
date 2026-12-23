@@ -707,11 +707,23 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const row = document.createElement("div");
     row.className = "chat-message" + (message.playerId === myPlayerId ? " mine" : "");
     if (String(message.playerId || "").startsWith("bot:")) {
-      const photo = document.createElement("img");
-      photo.className = "bot-chat-photo";
-      photo.src = AUREXA_PHOTO;
-      photo.alt = "Aurexa";
-      row.appendChild(photo);
+      if (message.playerId === "bot:arion") {
+        const avatar = document.createElement("span");
+        avatar.className = "bot-chat-photo";
+        avatar.textContent = "🤵🏻";
+        avatar.setAttribute("aria-label", "Arion");
+        avatar.style.display = "inline-flex";
+        avatar.style.alignItems = "center";
+        avatar.style.justifyContent = "center";
+        avatar.style.fontSize = "24px";
+        row.appendChild(avatar);
+      } else {
+        const photo = document.createElement("img");
+        photo.className = "bot-chat-photo";
+        photo.src = AUREXA_PHOTO;
+        photo.alt = "Aurexa";
+        row.appendChild(photo);
+      }
     }
     const sender = document.createElement("strong");
     sender.textContent = message.playerName || "PLAYER";
@@ -801,9 +813,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       const avatar = seat.querySelector(".avatar");
       seat.classList.remove("me", "selected");
       if (player) {
-        name.textContent = player.isBot ? "Aurexa" : (player.name || "PLAYER");
-        const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot ? AUREXA_PHOTO : "");
-        avatar.textContent = playerPhoto ? "" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index];
+        name.textContent = player.isBot ? (player.id === "bot:arion" ? "Arion" : "Aurexa") : (player.name || "PLAYER");
+        const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot && player.id !== "bot:arion" ? AUREXA_PHOTO : "");
+        avatar.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
         avatar.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
         avatar.style.backgroundSize = "cover";
         avatar.style.backgroundPosition = "center 25%";
