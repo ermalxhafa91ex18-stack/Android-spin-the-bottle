@@ -1090,6 +1090,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   });
 
   const updateTurnRing = () => {
+    const seatedCount = (room?.players || []).filter(player => Number.isInteger(player.seatIndex)).length;
+    const enoughPlayers = seatedCount >= 2;
     const choosing = room?.phase === "choosing";
     const deadline = Number(choosing
       ? (room?.roundDeadline || choiceDeadline || 0)
@@ -1099,9 +1101,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const progress = (remaining / duration) * 100;
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
-      const active = choosing
+      const active = enoughPlayers && (choosing
         ? bottleAnimationFinished && !!deadline && (player?.id === roundSpinnerId || player?.id === roundTargetId)
-        : !!deadline && !!room?.turnPlayerId && player?.id === room.turnPlayerId;
+        : !!deadline && !!room?.turnPlayerId && player?.id === room.turnPlayerId);
       seat.classList.toggle("voting", choosing && active);
       if (active) seat.style.setProperty("--turn-progress", progress + "%");
       else seat.style.removeProperty("--turn-progress");
@@ -1111,9 +1113,11 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const renderTurn = () => {
     const turnId = room?.turnPlayerId || "";
     const choosing = room?.phase === "choosing";
+    const seatedCount = (room?.players || []).filter(player => Number.isInteger(player.seatIndex)).length;
+    const enoughPlayers = seatedCount >= 2;
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
-      const isTurn = !choosing && !!turnId && player?.id === turnId;
+      const isTurn = enoughPlayers && !choosing && !!turnId && player?.id === turnId;
       seat.classList.toggle("turn", isTurn);
       if (isTurn) seat.querySelector(".chips").textContent = player?.isBot ? "RADHA E BOTIT" : "RADHA E SPINIT";
     });
