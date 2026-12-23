@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19"><title>Spin the Bottle — Table Design</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b46a;--gold2:#f3d99b;--cyan:#53d9e8;--ink:#070b14}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1b2940 0,#0c1424 43%,#050811 100%);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#fff}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 35%,#02050bbd 100%);pointer-events:none}
+.stage{height:100dvh;width:100%;position:relative;display:grid;place-items:center;overflow:hidden;padding:76px 14px 28px}
+.topbar{position:absolute;z-index:20;top:env(safe-area-inset-top,10px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(14px,3vw,38px)}
+.brand{font-weight:900;letter-spacing:.13em;font-size:clamp(12px,1.4vw,16px);color:var(--gold2);text-shadow:0 2px 12px #000}.room{font-size:11px;color:#9eacc1;letter-spacing:.16em;margin-top:4px}
+.pill{border:1px solid #ffffff26;background:#0c1729c9;border-radius:30px;padding:9px 14px;font-size:11px;letter-spacing:.08em;color:#dbe6f4;box-shadow:0 8px 24px #0006}
+.scene{width:min(94vw,1120px);height:min(76vh,700px);min-height:390px;position:relative;perspective:1200px;display:grid;place-items:center}
+.halo{position:absolute;width:90%;height:72%;border-radius:50%;background:radial-gradient(ellipse,#36b6cf22,transparent 68%);filter:blur(18px);transform:translateY(8%)}
+.table-shadow{position:absolute;width:94%;height:68%;border-radius:50%;background:#000b;filter:blur(28px);transform:translateY(13%) scale(.98)}
+.table{position:absolute;width:91%;height:65%;border-radius:50%;transform:rotateX(53deg) translateY(1%);transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 43%,#17634f 0,#0e493d 54%,#083329 72%,#061b1c 100%);border:clamp(12px,2vw,24px) solid #3b2118;box-shadow:0 0 0 5px #9d7844,0 0 0 10px #20140f,0 22px 0 10px #120d0b,0 36px 48px #000d,inset 0 0 0 4px #d1ad69,inset 0 0 40px #020c0b;overflow:hidden}
+.table:before{content:"";position:absolute;inset:5%;border:2px solid #d8b86b88;border-radius:50%;box-shadow:inset 0 0 30px #0005}
+.table:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(112deg,transparent 0 17px,#ffffff04 18px 19px);mix-blend-mode:screen}
+.center-mark{position:absolute;inset:0;display:grid;place-items:center;transform:translateZ(4px);color:#e6c77c88;font-size:clamp(22px,4vw,44px);font-weight:900;letter-spacing:.2em;text-shadow:0 2px 4px #001a14}
+.bottle-wrap{position:absolute;z-index:5;left:50%;top:49%;width:clamp(160px,24vw,260px);height:clamp(90px,14vw,145px);transform:translate(-50%,-50%) rotateX(53deg);filter:drop-shadow(0 18px 12px #00110f99)}
+/* New premium glass bottle: emerald body, sculpted shoulders and gold stopper */
+.bottle{position:absolute;left:50%;top:50%;width:74%;height:38%;transform:translate(-50%,-50%) rotate(-18deg);border-radius:42% 38% 38% 42%;clip-path:polygon(0 50%,7% 25%,19% 7%,30% 0,78% 0,89% 10%,97% 28%,100% 50%,97% 72%,89% 90%,78% 100%,30% 100%,19% 93%,7% 75%);background:linear-gradient(180deg,#d9fff1dc 0%,#66c9aa 17%,#137d68 48%,#075345 78%,#c6f4df 100%);border:2px solid #d8f9e9;box-shadow:inset 0 5px 8px #ffffffa8,inset 0 -8px 12px #002c25,0 6px 12px #001a17}
+.bottle-neck{position:absolute;left:-10%;top:34%;width:20%;height:32%;border-radius:5px 0 0 5px;background:linear-gradient(180deg,#e6fff4,#4eaa91 28%,#0c5145 75%,#bcebd8);border:1px solid #d8f9e9;box-shadow:inset 0 2px 4px #fff9}
+.bottle-cap{position:absolute;left:-17%;top:29%;width:9%;height:42%;border-radius:4px;background:linear-gradient(90deg,#6c471c,#f5d58a 35%,#a87632 70%,#f7e1a7);border:1px solid #f7dfa0;box-shadow:0 2px 5px #001b16}
+.bottle-label{position:absolute;left:34%;top:25%;width:34%;height:50%;border-radius:5px;background:linear-gradient(135deg,#f6e2ad,#c99c4e 48%,#f9e8b9);border:1px solid #fff0c5;box-shadow:0 1px 4px #002b24;display:grid;place-items:center;color:#493018;font:900 9px Georgia,serif;letter-spacing:.12em}
+.seat{position:absolute;z-index:10;width:clamp(116px,15vw,164px);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.seat .avatar{width:clamp(54px,7vw,78px);height:clamp(54px,7vw,78px);border-radius:50%;display:grid;place-items:center;font-size:clamp(24px,3.2vw,36px);background:radial-gradient(circle at 35% 25%,#607b9b,#192b43 65%,#0a1321);border:3px solid #d9bb79;box-shadow:0 0 0 4px #0b1525,0 8px 22px #000b,inset 0 2px 7px #ffffff44}
+.seat .name{font-weight:800;font-size:clamp(11px,1.3vw,14px);text-shadow:0 2px 5px #000;white-space:nowrap}.seat .chips{font-size:10px;color:#d5c08f;background:#101b2bcc;border:1px solid #d7b46a55;padding:4px 9px;border-radius:20px}
+.s1{top:0;left:50%;transform:translateX(-50%)}.s2{top:21%;right:-1%}.s3{bottom:6%;right:7%}.s4{bottom:0;left:50%;transform:translateX(-50%)}.s5{bottom:6%;left:7%}.s6{top:21%;left:-1%}
+.s1 .avatar,.s4 .avatar{background:radial-gradient(circle at 35% 25%,#b88c70,#49332f 68%,#17111a)}
+.s2 .avatar,.s5 .avatar{background:radial-gradient(circle at 35% 25%,#8f9cba,#34425e 68%,#101827)}
+.s3 .avatar,.s6 .avatar{background:radial-gradient(circle at 35% 25%,#8eb6a4,#31594e 68%,#0c201e)}
+.footer{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:0;right:0;text-align:center;color:#8292a9;font-size:10px;letter-spacing:.18em}
+@media(max-width:650px){.stage{padding:70px 5px 40px}.scene{width:100vw;height:min(72vh,650px);min-height:430px}.table{width:98%;height:54%;border-width:12px;transform:rotateX(56deg) translateY(1%)}.s2{right:-12px;top:22%}.s6{left:-12px;top:22%}.s3{right:0;bottom:9%}.s5{left:0;bottom:9%}.seat{width:100px}.seat .avatar{width:57px;height:57px}.s1{top:2%}.s4{bottom:0}.bottle-wrap{top:48%;width:190px}.footer{font-size:9px}}
+@media(max-height:560px){.scene{height:78vh;min-height:330px}.seat .avatar{width:48px;height:48px}.seat{gap:3px}.table{height:58%}}
+
+/* Poker-style seated camera: players are attached to the table rail */
+.scene{perspective:1500px}
+.table{width:96%;height:62%;transform:rotateX(64deg) translateY(0);box-shadow:0 0 0 5px #9d7844,0 0 0 10px #20140f,0 26px 0 10px #120d0b,0 42px 52px #000d,inset 0 0 0 4px #d1ad69,inset 0 0 40px #020c0b}
+.table-shadow{width:98%;height:64%;transform:translateY(14%) scale(.98)}
+.seat{width:clamp(130px,16vw,180px);gap:5px;z-index:12}
+.seat .avatar{width:clamp(76px,8vw,96px);height:clamp(76px,8vw,96px);font-size:clamp(34px,4vw,46px);border-width:4px;box-shadow:0 0 0 3px #0b1525,0 5px 15px #000d,inset 0 2px 7px #ffffff55}
+.seat .name{font-size:clamp(12px,1.4vw,15px)}
+.seat .chips{font-size:10px;padding:3px 9px}
+.s1{top:17%;left:50%;transform:translateX(-50%)}
+.s2{top:34%;right:-1%}
+.s3{bottom:19%;right:3%}
+.s4{bottom:11%;left:50%;transform:translateX(-50%)}
+.s5{bottom:19%;left:3%}
+.s6{top:34%;left:-1%}
+@media(max-width:650px){
+ .stage{padding:66px 0 32px}
+ .scene{width:100vw;height:76vh;min-height:500px}
+ .table{width:104%;height:61%;border-width:13px;transform:rotateX(64deg) translateY(0)}
+ .table-shadow{width:104%;height:62%}
+ .seat{width:104px;gap:4px}
+ .seat .avatar{width:76px;height:76px;font-size:35px}
+ .seat .name{font-size:12px}
+ .seat .chips{font-size:9px;padding:3px 8px}
+ .s1{top:17%}
+ .s2{top:34%;right:-4px}
+ .s6{top:34%;left:-4px}
+ .s3{bottom:20%;right:0}
+ .s5{bottom:20%;left:0}
+ .s4{bottom:12%}
+ .bottle-wrap{top:50%;width:190px}
+ .footer{font-size:8px;letter-spacing:.12em}
+}
+@media(max-height:700px) and (max-width:650px){
+ .scene{height:73vh;min-height:450px}
+ .seat .avatar{width:68px;height:68px}
+ .s1{top:18%}.s2,.s6{top:35%}.s3,.s5{bottom:19%}.s4{bottom:11%}
+}
+
+
+/* Premium emerald casino table finish */
+.table{
+  width:98%;
+  height:64%;
+  border:16px solid transparent;
+  background:
+    linear-gradient(145deg,#176653 0%,#0d493b 38%,#073629 72%,#0b4035 100%) padding-box,
+    linear-gradient(135deg,#fff0b1 0%,#9d7137 12%,#3a2115 22%,#c99d53 38%,#4a2b18 55%,#e0bd77 72%,#5b371f 88%,#21140e 100%) border-box;
+  box-shadow:
+    0 0 0 2px #f2d99a,
+    0 0 0 6px #392315,
+    0 9px 0 7px #17100d,
+    0 25px 0 9px #100b09,
+    0 42px 58px #000e,
+    inset 0 3px 5px #fff5c455,
+    inset 0 -12px 22px #001b16,
+    inset 0 0 0 2px #e4c37a;
+  overflow:visible;
+}
+.table:before{
+  inset:4%;
+  border:2px solid #e4c77b;
+  box-shadow:0 0 0 5px #d2ae6540,inset 0 0 45px #001b1680,0 0 12px #f4d58b35;
+}
+.table:after{
+  inset:0;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 18%,#ffffff19,transparent 38%),
+    radial-gradient(ellipse at 50% 85%,#0005,transparent 55%),
+    repeating-linear-gradient(112deg,transparent 0 23px,#ffffff08 24px 25px);
+  mix-blend-mode:screen;
+}
+.center-mark{
+  color:#f0d28b;
+  font-size:clamp(25px,4.2vw,48px);
+  letter-spacing:.24em;
+  text-shadow:0 2px 0 #63451e,0 4px 8px #001b16,0 0 22px #f0d28b55;
+}
+.table-shadow{filter:blur(32px);background:#000d}
+@media(max-width:650px){
+ .table{width:106%;height:62%;border-width:13px}
+ .table:before{inset:4%}
+}
+
+
+/* Bring the top and bottom seats right up to the table rail */
+.s1{top:25%}
+.s4{bottom:19%}
+@media(max-width:650px){
+  .s1{top:25%}
+  .s4{bottom:19%}
+}
+
+.bottle-wrap{cursor:pointer;touch-action:manipulation}
+.bottle{--rest-angle:-90deg;transform:translate(-50%,-50%) rotate(var(--rest-angle))}
+.bottle-wrap.spinning .bottle{animation:bottle-spin 3.2s cubic-bezier(.10,.72,.12,1) both}
+@keyframes bottle-spin{
+  from{transform:translate(-50%,-50%) rotate(var(--spin-from))}
+  to{transform:translate(-50%,-50%) rotate(var(--spin-to))}
+}
+.seat.selected .avatar{border-color:#fff0a6;box-shadow:0 0 0 5px #f1ca67aa,0 0 28px #f5d47a,0 8px 22px #000d}
+.seat.selected .name{color:#ffe39b;text-shadow:0 0 12px #f3cf75}
+.bottle-wrap:focus-visible{outline:2px solid #f0d28b;outline-offset:8px;border-radius:50%}
+
+/* Aurex Studio opening screen */
+#intro-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#183a3a 0%,#101b2b 42%,#050811 100%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#intro-screen:before{content:"";position:absolute;inset:12px;border:1px solid #d7b46a35;border-radius:22px;pointer-events:none}
+#intro-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-emblem{width:76px;height:76px;border:1px solid #f0d28b;border-radius:23px;display:grid;place-items:center;margin-bottom:25px;background:linear-gradient(145deg,#1a6656,#092a2a);box-shadow:0 0 0 6px #d7b46a12,0 12px 42px #0009,inset 0 1px 12px #ffffff25;color:#f5dfa5;font:italic 900 35px Georgia,serif;text-shadow:0 2px 12px #f2d28b66;transform:rotate(-7deg)}
+.intro-brand{font-size:clamp(27px,6vw,43px);font-weight:900;letter-spacing:.22em;padding-left:.22em;color:#f4d998;text-shadow:0 3px 22px #e0b85b55}
+.intro-game{margin-top:13px;font-size:clamp(12px,2.5vw,16px);font-weight:700;letter-spacing:.34em;padding-left:.34em;color:#e8edf4}
+.intro-loading{position:absolute;left:22%;right:22%;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);text-align:center}
+.intro-loading-label{font-size:10px;letter-spacing:.28em;color:#aebbc9;margin-bottom:13px}
+.intro-progress{height:3px;border-radius:9px;background:#ffffff20;overflow:hidden;box-shadow:0 0 12px #0008}
+.intro-progress span{display:block;width:8%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a87835,#ffe5a0,#d7b46a);box-shadow:0 0 12px #f4d58b;transition:width .28s ease}
+.intro-caption{margin-top:12px;color:#71839a;font-size:9px;letter-spacing:.2em}
+@media(prefers-reduced-motion:reduce){.intro-progress span{transition:none}#intro-screen{transition:none}}
+
+#guest-screen{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#173b3b 0%,#101b2b 48%,#050811 100%);transition:opacity .35s ease,visibility .35s ease}#guest-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}.guest-card{width:min(100%,380px);padding:34px 26px;border:1px solid #d7b46a66;border-radius:24px;text-align:center;background:linear-gradient(155deg,#15283aee,#091522f5);box-shadow:0 24px 70px #000b,inset 0 1px #ffffff18}.guest-mark{width:66px;height:66px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #e5c77d;border-radius:20px;background:linear-gradient(145deg,#176653,#092d2a);color:#f5dfa5;font:italic 900 31px Georgia,serif}.guest-title{font-size:22px;font-weight:900;letter-spacing:.08em;color:#f4d998}.guest-subtitle{margin:10px 0 25px;color:#aebbc9;font-size:13px;line-height:1.6}#guest-join{width:100%;min-height:50px;border:1px solid #f3d99b;border-radius:14px;background:linear-gradient(135deg,#f2d58e,#b98238);color:#21170c;font-size:14px;font-weight:900;letter-spacing:.1em;cursor:pointer}.guest-note{margin-top:15px;color:#778ba1;font-size:10px;letter-spacing:.08em}.seat.me .avatar{border-color:#ffe39b;box-shadow:0 0 0 4px #d7b46a55,0 0 22px #f5d47a88}.seat.me .name{color:#ffe39b}.seat.me .chips{color:#fff0bd;border-color:#f3d99b99}
+.seat.turn .avatar{border-color:#ffe39b;box-shadow:0 0 0 6px #f1ca6788,0 0 30px #f5d47a,0 8px 22px #000d;animation:turn-pulse 1.5s ease-in-out infinite alternate}
+.seat.turn .name{color:#ffe39b;text-shadow:0 0 14px #f3cf75}
+.seat.turn .chips{color:#21170c;background:linear-gradient(135deg,#f2d58e,#b98238);border-color:#ffe7a6;font-weight:900}
+@keyframes turn-pulse{from{filter:brightness(1)}to{filter:brightness(1.3)}}
+</style></head>
+<body><div id="intro-screen" role="status" aria-label="Duke hapur Spin the Bottle"><div class="intro-emblem">A</div><div class="intro-brand">AUREX STUDIO</div><div class="intro-game">SPIN THE BOTTLE</div><div class="intro-loading"><div class="intro-loading-label">LOADING GAME</div><div class="intro-progress"><span></span></div><div class="intro-caption">A PREMIUM 3D EXPERIENCE</div></div></div>
+<div id="guest-screen" role="dialog" aria-modal="true" aria-labelledby="guest-title"><div class="guest-card"><div class="guest-mark">A</div><div class="guest-title" id="guest-title">JOIN THE TABLE</div><div class="guest-subtitle">Enter the game instantly with your personal guest identity.</div><button id="guest-join" type="button">CONTINUE AS GUEST</button><div class="guest-note">YOUR GUEST NAME IS SAVED ON THIS DEVICE</div></div></div>
+<main class="stage">
+<header class="topbar"><div><div class="brand">AUREX STUDIOS</div><div class="room">SPIN THE BOTTLE · 3D TABLE</div></div><div class="pill">ROOM  ·  6 PLAYERS</div></header>
+<section class="scene" aria-label="Pamje paraprake e tavolinës rrethore 3D">
+<div class="halo"></div><div class="table-shadow"></div>
+<div class="table"><div class="center-mark">SPIN</div></div>
+<div class="bottle-wrap" role="button" tabindex="0" aria-label="Prek për të rrotulluar shishen"><div class="bottle"><span class="bottle-neck"></span><span class="bottle-cap"></span><span class="bottle-label">AUREX</span></div></div>
+<div class="seat s1"><div class="avatar">🧑🏻</div><div class="name">PLAYER 01</div><div class="chips">READY</div></div>
+<div class="seat s2"><div class="avatar">👩🏽</div><div class="name">PLAYER 02</div><div class="chips">READY</div></div>
+<div class="seat s3"><div class="avatar">🧔🏻</div><div class="name">PLAYER 03</div><div class="chips">READY</div></div>
+<div class="seat s4"><div class="avatar">🙂</div><div class="name">OPEN SEAT</div><div class="chips">AVAILABLE</div></div>
+<div class="seat s5"><div class="avatar">👨🏽</div><div class="name">PLAYER 05</div><div class="chips">READY</div></div>
+<div class="seat s6"><div class="avatar">👩🏼</div><div class="name">PLAYER 06</div><div class="chips">READY</div></div>
+</section><div class="footer">ROUND TABLE · SIX SEATS · 3D VISUAL CONCEPT</div>
+</main>
+<script>
+(() => {
+  const target = document.querySelector('.bottle-wrap');
+  const bottle = target?.querySelector('.bottle');
+  const seats = [...document.querySelectorAll('.seat')];
+  if (!target || !bottle || seats.length !== 6) return;
+
+  // Turn order is clockwise through all six seats; each spin advances one turn.
+  const playerAngles = [-270, -210, -150, -90, -30, 30];
+  let busy = false;
+  let currentAngle = -270;
+  let currentTurnIndex = 0;
+  const footer = document.querySelector('.footer');
+
+  const showTurn = () => {
+    seats.forEach((seat, index) => {
+      seat.classList.toggle('turn', index === currentTurnIndex);
+      const status = seat.querySelector('.chips');
+      if (status) status.textContent = index === currentTurnIndex ? 'RADHA E SPINIT' : 'NË PRITJE';
+    });
+    if (footer) footer.textContent = 'RADHA PËR SPIN: ' + seats[currentTurnIndex].querySelector('.name').textContent;
+    target.setAttribute('aria-label', 'Radha e spin-it: ' + seats[currentTurnIndex].querySelector('.name').textContent + '. Prek për të rrotulluar shishen.');
+  };
+  showTurn();
+
+  const spin = () => {
+    if (busy) return;
+    busy = true;
+
+    const playerIndex = Math.floor(Math.random() * 6);
+    const targetAngle = playerAngles[playerIndex];
+    const normalizedCurrent = ((currentAngle % 360) + 360) % 360;
+    const normalizedTarget = ((targetAngle % 360) + 360) % 360;
+    const delta = (normalizedTarget - normalizedCurrent + 360) % 360;
+    const finalAngle = currentAngle + 1440 + delta;
+
+    seats.forEach(seat => seat.classList.remove('selected'));
+    bottle.style.setProperty('--spin-from', currentAngle + 'deg');
+    bottle.style.setProperty('--spin-to', finalAngle + 'deg');
+    target.classList.remove('spinning');
+    void bottle.offsetWidth;
+    target.classList.add('spinning');
+
+    const finish = () => {
+      target.classList.remove('spinning');
+      currentAngle = targetAngle;
+      bottle.style.setProperty('--rest-angle', currentAngle + 'deg');
+      seats[playerIndex].classList.add('selected');
+      currentTurnIndex = (currentTurnIndex + 1) % seats.length;
+      showTurn();
+      busy = false;
+    };
+    bottle.addEventListener('animationend', finish, { once: true });
+  };
+
+  target.addEventListener('click', spin);
+  target.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      spin();
+    }
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const screen = document.getElementById("guest-screen");
+  const join = document.getElementById("guest-join");
+  const mySeat = document.querySelector(".seat.s4");
+  if (!screen || !join || !mySeat) return;
+  const storageKey = "aurex_spin_guest_name_v1";
+  const makeGuestName = () => {
+    const bytes = new Uint8Array(5);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    return "Guest-" + Array.from(bytes, value => value.toString(36).padStart(2, "0")).join("").toUpperCase();
+  };
+  const enterAsGuest = name => {
+    mySeat.querySelector(".name").textContent = name;
+    mySeat.querySelector(".chips").textContent = "YOU";
+    mySeat.classList.add("me");
+    screen.classList.add("hidden");
+    document.querySelector(".footer").textContent = "YOU ARE PLAYING AS " + name;
+  };
+  let savedName = "";
+  try { savedName = localStorage.getItem(storageKey) || ""; } catch (_) {}
+  if (savedName) enterAsGuest(savedName);
+  else join.addEventListener("click", () => {
+    let guestName = makeGuestName();
+    try { localStorage.setItem(storageKey, guestName); guestName = localStorage.getItem(storageKey) || guestName; } catch (_) {}
+    enterAsGuest(guestName);
+  }, { once: true });
+})();
+</script>
+<script>
+(() => {
+  const intro = document.getElementById('intro-screen');
+  const bar = intro?.querySelector('.intro-progress span');
+  const label = intro?.querySelector('.intro-loading-label');
+  if (!intro || !bar) return;
+
+  let progress = 8;
+  const setProgress = value => {
+    progress = Math.max(progress, Math.min(100, value));
+    bar.style.width = progress + '%';
+    if (label) label.textContent = progress >= 100 ? 'READY' : 'LOADING GAME · ' + progress + '%';
+  };
+  setProgress(document.readyState === 'loading' ? 18 : 62);
+
+  const onDomReady = () => setProgress(78);
+  const onLoaded = () => {
+    setProgress(100);
+    window.setTimeout(() => intro.classList.add('hide'), 280);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    window.addEventListener('load', onLoaded, { once: true });
+  } else if (document.readyState === 'interactive') {
+    setProgress(78);
+    window.addEventListener('load', onLoaded, { once: true });
+  } else {
+    onLoaded();
+  }
+})();
+</script>
+</body></html>
