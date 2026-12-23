@@ -855,7 +855,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 
   const renderTableMenu = () => {
     const myPlayer = room?.players?.find(entry => entry.id === myPlayerId);
-    const seated = !!myPlayer;
+    const seated = !!myPlayer && myPlayer.seatIndex !== null && myPlayer.seatIndex !== undefined;
     if (standUpAction) {
       standUpAction.hidden = !seated;
       standUpAction.disabled = room?.phase === "choosing";
