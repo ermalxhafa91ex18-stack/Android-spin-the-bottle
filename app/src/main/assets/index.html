@@ -1100,7 +1100,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
       const active = choosing
-        ? !!deadline && (player?.id === roundSpinnerId || player?.id === roundTargetId)
+        ? bottleAnimationFinished && !!deadline && (player?.id === roundSpinnerId || player?.id === roundTargetId)
         : !!deadline && !!room?.turnPlayerId && player?.id === room.turnPlayerId;
       seat.classList.toggle("voting", choosing && active);
       if (active) seat.style.setProperty("--turn-progress", progress + "%");
@@ -1110,9 +1110,10 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 
   const renderTurn = () => {
     const turnId = room?.turnPlayerId || "";
+    const choosing = room?.phase === "choosing";
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
-      const isTurn = !!turnId && player?.id === turnId;
+      const isTurn = !choosing && !!turnId && player?.id === turnId;
       seat.classList.toggle("turn", isTurn);
       if (isTurn) seat.querySelector(".chips").textContent = player?.isBot ? "RADHA E BOTIT" : "RADHA E SPINIT";
     });
