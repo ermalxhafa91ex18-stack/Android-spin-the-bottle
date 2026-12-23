@@ -978,7 +978,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       const seatedPlayer = seatState?.player || room.players?.find(entry => entry.seatIndex === seatIndex);
       if (seatedPlayer) { openPlayerGiftProfile(seatedPlayer); return; }
       if (seatState?.status !== "empty" || seatState.player) return;
-      const me = room.players?.some(player => player.id === myPlayerId);
+      const me = room.players?.some(player => player.id === myPlayerId && player.seatIndex !== null && player.seatIndex !== undefined);
       if (me) {
         status("PËR T'U ULUR KËTU, SË PARI ZGJIDH STAND UP");
         return;
