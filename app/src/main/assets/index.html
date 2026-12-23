@@ -1090,19 +1090,21 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   });
 
   const updateTurnRing = () => {
-    const deadline = Number(room?.phase === "choosing" ? (room?.roundDeadline || choiceDeadline || 0) : (room?.turnDeadline || 0));
-    const remaining = deadline ? Math.max(0, Math.min(15000, deadline - Date.now())) : 0;
-    const progress = (remaining / 15000) * 100;
+    const choosing = room?.phase === "choosing";
+    const deadline = Number(choosing
+      ? (room?.roundDeadline || choiceDeadline || 0)
+      : (room?.turnDeadline || 0));
+    const duration = 15000;
+    const remaining = deadline ? Math.max(0, Math.min(duration, deadline - Date.now())) : 0;
+    const progress = (remaining / duration) * 100;
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
-      if ((player?.id === room?.turnPlayerId && deadline) ||
-          (room?.phase === "choosing" && deadline && (player?.id === roundSpinnerId || player?.id === roundTargetId))) {
-        seat.style.setProperty("--turn-progress", progress + "%");
-        seat.classList.toggle("voting", room?.phase === "choosing" && (player?.id === roundSpinnerId || player?.id === roundTargetId));
-      } else {
-        seat.style.removeProperty("--turn-progress");
-        seat.classList.remove("voting");
-      }
+      const active = choosing
+        ? !!deadline && (player?.id === roundSpinnerId || player?.id === roundTargetId)
+        : !!deadline && !!room?.turnPlayerId && player?.id === room.turnPlayerId;
+      seat.classList.toggle("voting", choosing && active);
+      if (active) seat.style.setProperty("--turn-progress", progress + "%");
+      else seat.style.removeProperty("--turn-progress");
     });
   };
 
