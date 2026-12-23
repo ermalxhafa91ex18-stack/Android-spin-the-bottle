@@ -534,7 +534,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 <section id="full-profile" hidden role="dialog" aria-modal="true" aria-labelledby="full-profile-title"><div class="full-profile-card"><header class="full-profile-head"><div id="full-profile-title" class="full-profile-title">MY PROFILE</div><button id="profile-close" class="profile-close" type="button" aria-label="Mbyll profilin">×</button></header><div class="full-profile-main"><div class="full-profile-photo-column"><div id="full-profile-photo" class="full-profile-photo">🙂</div><button id="change-photo" class="profile-action" type="button">CHANGE PHOTO</button><button id="remove-photo" class="profile-action" type="button">REMOVE PHOTO</button><input id="profile-photo-input" type="file" accept="image/*" hidden></div><div class="full-profile-name-column"><div class="full-profile-label">PLAYER NAME</div><div class="full-profile-name-row"><div id="full-profile-name" class="full-profile-name">PLAYER</div><button id="edit-profile-name" class="profile-edit" type="button">EDIT</button></div></div></div><section class="avatar-frame-section"><div class="avatar-frame-heading">AVATAR FRAME</div><div class="avatar-frame-subtitle">Choose a metallic frame for your avatar</div><div class="avatar-frame-options"><button class="avatar-frame-option frame-choice-bronze" type="button" data-frame="bronze"><span class="frame-preview">B</span><strong>BRONZE</strong><small>Classic metal</small></button><button class="avatar-frame-option frame-choice-silver" type="button" data-frame="silver"><span class="frame-preview">S</span><strong>SILVER</strong><small>Polished steel</small></button><button class="avatar-frame-option frame-choice-gold" type="button" data-frame="gold"><span class="frame-preview">G</span><strong>GOLD</strong><small>Premium finish</small></button></div><button id="remove-avatar-frame" class="avatar-frame-remove" type="button">REMOVE FRAME</button></section><div class="full-profile-stats"><div class="full-profile-stat"><span>KISS RECEIVED</span><strong id="full-profile-kiss">0</strong></div><div class="full-profile-stat"><span>ACCOUNT</span><strong id="full-profile-account">GUEST</strong></div></div><div class="full-profile-note">Your name and photo are saved to your guest account in the game database. You can remove the photo at any time.</div></div></section>
 <div id="table-menu" class="table-menu" hidden><button id="stand-up-action" type="button">↥ <span>Stand Up</span></button><button id="leave-table-action" class="leave-action" type="button">↪ <span>Leave Table</span></button></div>
 <div id="profile-panel" class="profile-panel" hidden><div id="profile-avatar" class="profile-avatar">🙂</div><div id="profile-name" class="profile-name">PLAYER</div><div class="profile-kiss"><span>KISS</span><strong id="profile-kiss-count">0</strong></div></div>
-<div id="player-gift-profile" hidden role="dialog" aria-modal="true" aria-labelledby="player-gift-title"><div class="player-gift-card"><header class="player-gift-head"><span id="player-gift-title">PLAYER PROFILE</span><button id="player-gift-close" class="player-gift-close" type="button" aria-label="Mbyll profilin">×</button></header><div id="player-gift-avatar" class="player-gift-avatar">🙂</div><div id="player-gift-name" class="player-gift-name">PLAYER</div><div class="player-gift-label">10 GIFTE FALAS</div><div id="player-gift-grid" class="player-gift-grid"><button class="player-gift-option" type="button" data-gift="0">🎁<span>GIFT</span></button><button class="player-gift-option" type="button" data-gift="1">🌹<span>ROSE</span></button><button class="player-gift-option" type="button" data-gift="2">💖<span>HEART</span></button><button class="player-gift-option" type="button" data-gift="3">💋<span>KISS</span></button><button class="player-gift-option" type="button" data-gift="4">🧸<span>TEDDY</span></button><button class="player-gift-option" type="button" data-gift="5">💎<span>DIAMOND</span></button><button class="player-gift-option" type="button" data-gift="6">🦋<span>BUTTERFLY</span></button><button class="player-gift-option" type="button" data-gift="7">🎂<span>CAKE</span></button><button class="player-gift-option" type="button" data-gift="8">🥂<span>CHEERS</span></button><button class="player-gift-option" type="button" data-gift="9">👑<span>CROWN</span></button></div><button id="player-gift-send" type="button" disabled>ZGJIDH NJË DHURATË</button></div></div>
+<div id="player-gift-profile" hidden role="dialog" aria-modal="true" aria-labelledby="player-gift-title"><div class="player-gift-card"><header class="player-gift-head"><span id="player-gift-title">PLAYER PROFILE</span><button id="player-gift-close" class="player-gift-close" type="button" aria-label="Mbyll profilin">×</button></header><div id="player-gift-avatar" class="player-gift-avatar">🙂</div><div id="player-gift-name" class="player-gift-name">PLAYER</div><div class="profile-kiss player-gift-kiss"><span>KISS RECEIVED</span><strong id="player-gift-kiss-count">0</strong></div><div class="player-gift-label">10 GIFTE FALAS</div><div id="player-gift-grid" class="player-gift-grid"><button class="player-gift-option" type="button" data-gift="0">🎁<span>GIFT</span></button><button class="player-gift-option" type="button" data-gift="1">🌹<span>ROSE</span></button><button class="player-gift-option" type="button" data-gift="2">💖<span>HEART</span></button><button class="player-gift-option" type="button" data-gift="3">💋<span>KISS</span></button><button class="player-gift-option" type="button" data-gift="4">🧸<span>TEDDY</span></button><button class="player-gift-option" type="button" data-gift="5">💎<span>DIAMOND</span></button><button class="player-gift-option" type="button" data-gift="6">🦋<span>BUTTERFLY</span></button><button class="player-gift-option" type="button" data-gift="7">🎂<span>CAKE</span></button><button class="player-gift-option" type="button" data-gift="8">🥂<span>CHEERS</span></button><button class="player-gift-option" type="button" data-gift="9">👑<span>CROWN</span></button></div><button id="player-gift-send" type="button" disabled>ZGJIDH NJË DHURATË</button></div></div>
 <div id="choice-panel" class="choice-panel" role="group" aria-label="Zgjidh KISS ose REFUSE">
   <button id="kiss-choice" type="button">KISS</button>
   <button id="refuse-choice" type="button">REFUSE</button>
@@ -688,6 +688,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const playerGiftProfile = document.getElementById("player-gift-profile");
   const playerGiftAvatar = document.getElementById("player-gift-avatar");
   const playerGiftName = document.getElementById("player-gift-name");
+  const playerGiftKissCount = document.getElementById("player-gift-kiss-count");
   const playerGiftGrid = document.getElementById("player-gift-grid");
   const playerGiftSend = document.getElementById("player-gift-send");
   const giftEmojis = ["🎁","🌹","💖","💋","🧸","💎","🦋","🎂","🥂","👑"];
@@ -899,6 +900,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     playerGiftAvatar.textContent = photo ? "" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : 0];
     playerGiftAvatar.style.backgroundImage = photo ? 'url("' + photo + '")' : "none";
     playerGiftName.textContent = player.name || "PLAYER";
+    if (playerGiftKissCount) playerGiftKissCount.textContent = "…";
+    sendRoomAction({ type: "profile-stats-request", playerId: player.id });
     playerGiftGrid.querySelectorAll("[data-gift]").forEach(button => button.classList.remove("selected"));
     playerGiftSend.disabled = player.id === myPlayerId;
     playerGiftSend.textContent = player.id === myPlayerId ? "NU MUND T'I DËRGOSH VETES" : "ZGJIDH NJË DHURATË";
@@ -1238,9 +1241,15 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         status("KARRIGJA U REZERVUA · DO TË ULESH PAS RAUNDIT AKTUAL");
         break;
       case "profile-stats":
-        if (message.playerId === myPlayerId && Number.isSafeInteger(Number(message.kissReceived))) {
-          kissReceivedCount = Math.max(0, Number(message.kissReceived));
-          renderProfile();
+        if (Number.isSafeInteger(Number(message.kissReceived))) {
+          const count = Math.max(0, Number(message.kissReceived));
+          if (message.playerId === myPlayerId) {
+            kissReceivedCount = count;
+            renderProfile();
+          }
+          if (giftTargetPlayer?.id === message.playerId && playerGiftKissCount) {
+            playerGiftKissCount.textContent = String(count);
+          }
         }
         break;
       case "turn-started":
