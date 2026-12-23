@@ -54,7 +54,7 @@ jobs:
           {
             "versionCode": $VERSION_CODE,
             "versionName": "$VERSION_NAME",
-            "downloadUrl": "https://github.com/auyoupdate0898/android-spin-the-bottle/releases/latest/download/Spin-the-Bottle.apk"
+            "downloadUrl": "https://github.com/ermalxhafa91ex18-stack/Android-spin-the-bottle/releases/latest/download/Spin-the-Bottle.apk"
           }
           EOF
           echo "tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
