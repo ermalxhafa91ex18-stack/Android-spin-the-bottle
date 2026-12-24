@@ -879,13 +879,15 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       const avatar = seat.querySelector(".avatar");
       seat.classList.remove("me", "selected");
       if (player) {
+        seat.dataset.playerId = player.id;
+        seat.dataset.presence = player.connected ? "online" : "offline";
         name.textContent = player.isBot ? (player.id === "bot:arion" ? "Arion" : "Aurexa") : (player.name || "PLAYER");
         const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot && player.id !== "bot:arion" ? AUREXA_PHOTO : "");
         avatar.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
         avatar.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
         avatar.style.backgroundSize = "cover";
         avatar.style.backgroundPosition = "center 25%";
-        seat.classList.remove("frame-bronze","frame-silver","frame-gold");
+        seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         const frame = player.id === myPlayerId ? selectedAvatarFrame : player.frame;
         if (validAvatarFrames.includes(frame)) seat.classList.add("frame-" + frame);
         chips.textContent = player.isBot ? "BOT" : (player.id === myPlayerId ? "YOU" : (player.connected ? "ONLINE" : "OFFLINE"));
@@ -896,7 +898,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         avatar.style.backgroundImage = "none";
         avatar.style.removeProperty("background-size");
         avatar.style.removeProperty("background-position");
-        seat.classList.remove("frame-bronze","frame-silver","frame-gold");
+        seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
+        delete seat.dataset.playerId;
+        seat.dataset.presence = "empty";
         chips.textContent = item?.status === "reserved" ? "RESERVED" : "";
       }
     });
@@ -957,6 +961,11 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     return sent;
   };
 
+  document.querySelectorAll("#reaction-toolbar [data-reaction]").forEach(button => button.addEventListener("click", () => {
+    const reaction = button.dataset.reaction;
+    if (reaction) sendRoomAction({ type: "reaction", reaction });
+  }));
+
   const openPlayerGiftProfile = player => {
     if (!player || !player.id || !playerGiftProfile) return;
     giftTargetPlayer = player;
@@ -1014,6 +1023,17 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       }
       avatar.appendChild(badge);
     });
+  };
+  const spawnTransientEffect = (playerId, symbol, className) => {
+    const index = getSeatIndex(playerId);
+    const anchor = index >= 0 ? seats[index].querySelector(".avatar") : scene;
+    if (!anchor) return;
+    const effect = document.createElement("span");
+    effect.className = className;
+    effect.textContent = symbol;
+    effect.setAttribute("aria-hidden", "true");
+    anchor.appendChild(effect);
+    window.setTimeout(() => effect.remove(), 1900);
   };
   const sendChatMessage = () => {
     const body = chatInput?.value?.trim() || "";
@@ -1111,6 +1131,27 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const player = room?.players?.find(entry => entry.id === myPlayerId);
     window.AndroidGameBridge.sendGameMessage(JSON.stringify({ type:"profile-update", name:activeGuest?.playerName || player?.name || "Guest", avatarId:Number.isInteger(player?.avatarId) ? player.avatarId : 0, photo:profilePhotoData || null, frame:selectedAvatarFrame || null }));
   };
+  document.querySelectorAll(".theme-option").forEach(button => button.addEventListener("click", () => {
+    const theme = button.dataset.theme || "royal-emerald";
+    window.AurexCinematicEngine?.setTheme(theme);
+    try { localStorage.setItem("aurex_table_theme_v1", theme); } catch (_) {}
+    document.querySelectorAll(".theme-option").forEach(item => item.classList.toggle("active", item === button));
+    status("TABLE THEME UPDATED.");
+  }));
+  const audioToggle = document.getElementById("audio-toggle");
+  const audioVolume = document.getElementById("audio-volume");
+  let audioEnabled = false;
+  try { audioEnabled = localStorage.getItem("aurex_audio_enabled_v1") === "true"; } catch (_) {}
+  if (audioToggle) { audioToggle.textContent = audioEnabled ? "SOUND: ON" : "SOUND: OFF"; audioToggle.setAttribute("aria-pressed", String(audioEnabled)); }
+  audioToggle?.addEventListener("click", () => {
+    audioEnabled = !audioEnabled;
+    const active = window.AurexCinematicEngine?.setAudioEnabled(audioEnabled) ?? false;
+    audioEnabled = !!active;
+    audioToggle.textContent = audioEnabled ? "SOUND: ON" : "SOUND: OFF";
+    audioToggle.setAttribute("aria-pressed", String(audioEnabled));
+    try { localStorage.setItem("aurex_audio_enabled_v1", String(audioEnabled)); } catch (_) {}
+  });
+  audioVolume?.addEventListener("input", () => window.AurexCinematicEngine?.setVolume(Number(audioVolume.value) / 100));
   document.querySelectorAll(".avatar-frame-option").forEach(button => button.addEventListener("click", () => {
     const frame = button.dataset.frame || "";
     if (!validAvatarFrames.includes(frame)) return;
@@ -1238,6 +1279,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       currentAngle = targetAngle;
       bottle.style.setProperty("--rest-angle", currentAngle + "deg");
       seats[playerIndex].classList.add("selected");
+      window.AurexCinematicEngine?.setMode("SELECTION_VIEW", [roundSpinnerId, roundTargetId]);
+      window.AurexCinematicEngine?.playSound("BOTTLE_STOP");
       bottleAnimationFinished = true;
       busy = false;
       showRoundFocus();
@@ -1254,7 +1297,14 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       case "room-chat":
         appendRoomChat(message);
         break;
-      case "gift-received":
+      case "gift-received": {
+        const gift = giftEmojis[Number(message.giftId)] || "🎁";
+        spawnTransientEffect(message.recipientId, gift, "gift-arrival");
+        window.AurexCinematicEngine?.playSound("GIFT_RECEIVED");
+        break;
+      }
+      case "reaction":
+        spawnTransientEffect(message.playerId, message.reaction, "reaction-float");
         break;
       case "gift-removed":
         renderGiftEffects();
@@ -1341,6 +1391,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           seat.querySelector(".choice-bubble")?.remove();
           seat.classList.remove("selected");
         });
+        window.AurexCinematicEngine?.setMode("SPIN_VIEW");
+        window.AurexCinematicEngine?.playSound("BOTTLE_START");
         animateBottle(message.targetPlayerId);
         status("SHISHJA PO RROTULLOHET…");
         break;
@@ -1349,6 +1401,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           choicePromptOpen = true;
           choiceSubmitted = false;
           if (bottleAnimationFinished) choicePanel?.classList.add("visible");
+          window.AurexCinematicEngine?.setMode("SELECTION_VIEW", [roundSpinnerId, roundTargetId]);
           status("ZGJIDH: KISS OSE REFUSE");
         }
         break;
@@ -1357,6 +1410,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           choiceSubmitted = true;
           choicePromptOpen = false;
           choicePanel?.classList.remove("visible");
+          window.AurexCinematicEngine?.playSound("VOTE_SUBMITTED");
           status("ZGJEDHJA U RUAJT PRIVATISHT · PRIT LOJTARIN TJETËR");
         }
         break;
@@ -1381,6 +1435,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         showBubble(message.spinnerPlayerId, message.spinnerChoice);
         showBubble(message.targetPlayerId, message.targetChoice);
         const bothKissed = String(message.spinnerChoice || "").toUpperCase() === "KISS" && String(message.targetChoice || "").toUpperCase() === "KISS";
+        window.AurexCinematicEngine?.setMode(bothKissed ? "KISS_RESULT" : "REFUSE_RESULT", [message.spinnerPlayerId, message.targetPlayerId]);
+        window.AurexCinematicEngine?.playSound(bothKissed ? "KISS_RESULT" : "REFUSE_RESULT");
         if (bothKissed && scene) {
           animateKissPhotos(message.spinnerPlayerId, message.targetPlayerId);
           const kiss = document.createElement("div");
@@ -1389,11 +1445,12 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           kiss.setAttribute("aria-label", "Të dy lojtarët zgjodhën KISS");
           scene.appendChild(kiss);
         }
-        revealTimer = setTimeout(() => { revealTimer = null; clearRoundFocus(); }, 4000);
+        revealTimer = setTimeout(() => { revealTimer = null; clearRoundFocus(); window.AurexCinematicEngine?.setMode("DEFAULT_VIEW"); }, 4000);
         status("TË DY ZGJODHËN · " + message.spinnerChoice + " / " + message.targetChoice);
         break;
       }
       case "round-cancelled":
+        window.AurexCinematicEngine?.setMode("DEFAULT_VIEW");
         busy = false;
         choicePromptOpen = false;
         choicePanel?.classList.remove("visible");
