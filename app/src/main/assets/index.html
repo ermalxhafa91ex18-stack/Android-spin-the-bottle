@@ -587,6 +587,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 <div class="seat s6"><div class="avatar">👩🏼</div><div class="name">PLAYER 06</div><div class="chips">READY</div></div>
 </section>
 <section id="room-chat" class="room-chat" aria-label="Room chat">
+  <div class="chat-panel-head"><span class="chat-panel-title">TABLE CHAT</span><button id="chat-collapse" type="button" aria-expanded="true">MINIMIZE</button></div>
   <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
   <form id="chat-composer" class="chat-composer">
     <input id="room-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Shkruaj mesazh..." aria-label="Shkruaj mesazh">
@@ -1712,6 +1713,50 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 .scene>.center-mark{opacity:0!important}
 .seat{z-index:12}
 @media(prefers-reduced-motion:reduce){#spin3d-canvas{display:none}}
+
+/* AUREX visual refinement */
+.stage{padding:clamp(62px,8vh,82px) 0 calc(env(safe-area-inset-bottom,0px) + 118px);min-height:100dvh}
+.scene{width:min(100vw,1080px);height:calc(100dvh - 190px);min-height:300px;max-height:720px;perspective:1750px;transform:none!important}
+.seat{width:clamp(74px,9vw,112px);gap:3px;z-index:14}
+.seat .avatar{width:clamp(48px,5.6vw,62px);height:clamp(48px,5.6vw,62px);font-size:clamp(22px,3vw,30px);border:2px solid #d8bd80;box-shadow:0 0 0 3px #0b1525,0 7px 18px #000a,inset 0 1px 5px #fff5}
+.seat .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.05vw,12px);font-weight:750;letter-spacing:.035em}
+.s1{top:12%;left:50%;transform:translateX(-50%)}.s2{top:30%;right:4%}.s3{bottom:24%;right:7%}.s4{bottom:12%;left:50%;transform:translateX(-50%)}.s5{bottom:24%;left:7%}.s6{top:30%;left:4%}
+.seat.open-seat{width:clamp(64px,8vw,92px)}
+.seat.open-seat .avatar{width:48px;height:48px;border:1px solid #d8bd80;border-style:solid;background:linear-gradient(145deg,#ffffff12,#0a1724e8);font-size:13px!important;letter-spacing:.04em;color:#f5dfa5;box-shadow:0 0 0 3px #d7b46a20,0 6px 16px #0009}
+.seat.selected .avatar,.seat.turn .avatar{border-color:#f4d99c;box-shadow:0 0 0 4px #d7b46a55,0 0 20px #d7b46a77,0 7px 18px #000a}
+.topbar{padding:calc(env(safe-area-inset-top,0px) + 8px) clamp(12px,3vw,28px) 8px}
+.profile-trigger{width:36px;height:36px;flex-basis:36px}.brand{font-size:12px;letter-spacing:.16em}.room{font-size:9px;letter-spacing:.12em}.pill{padding:7px 10px;font-size:9px}
+.room-chat{width:min(94vw,440px);height:104px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:7px 9px;gap:5px;border-color:#d7b46a66;background:linear-gradient(155deg,#13283bdc,#071321ef);backdrop-filter:blur(16px);box-shadow:0 8px 24px #0009}
+.chat-panel-head{height:20px;flex:0 0 20px;display:flex;align-items:center;justify-content:space-between}
+.chat-panel-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#e9d39f}
+#chat-collapse{border:1px solid #d7b46a66;border-radius:20px;padding:3px 9px;background:#ffffff0b;color:#e8d5a8;font-size:8px;font-weight:800;letter-spacing:.08em}
+.chat-messages{max-height:48px;gap:4px}
+.room-chat.collapsed{height:37px;padding:7px 9px}
+.room-chat.collapsed .chat-messages,.room-chat.collapsed .chat-composer{display:none}
+.room-chat.collapsed .chat-panel-head{height:22px}
+.footer{display:none}
+body{background:radial-gradient(ellipse at 50% 48%,#142d37 0,#0b1727 48%,#040812 100%)}
+body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050bc9 100%),linear-gradient(135deg,#1d3b4520,transparent 42%,#c69a4b0b)}
+#spin3d-canvas{filter:drop-shadow(0 18px 22px #0008)}
+@media(max-width:650px){
+.stage{padding:62px 0 calc(env(safe-area-inset-bottom,0px) + 112px)}
+.scene{width:100vw;height:calc(100dvh - 174px);min-height:300px;max-height:620px}
+.seat{width:76px;gap:2px}.seat .avatar{width:49px;height:49px;font-size:23px}.seat .name{font-size:9px;max-width:76px}
+.s1{top:10%}.s2{top:29%;right:1%}.s6{top:29%;left:1%}.s3{bottom:23%;right:2%}.s5{bottom:23%;left:2%}.s4{bottom:10%}
+.seat.open-seat{width:62px}.seat.open-seat .avatar{width:43px;height:43px}
+.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+.room-chat{width:calc(100vw - 24px);height:96px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+.chat-messages{max-height:42px}.room-chat.collapsed{height:36px}
+}
+@media(max-width:370px){
+.seat{width:64px}.seat .avatar{width:44px;height:44px;font-size:20px}.seat .name{font-size:8px;max-width:64px}
+.s2{right:0}.s6{left:0}.s3{right:0}.s5{left:0}
+}
+@media(max-height:620px){
+.stage{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}
+.scene{height:calc(100dvh - 150px);min-height:260px}
+.seat .avatar{width:43px;height:43px}.room-chat{height:84px}.chat-messages{max-height:32px}
+}
 </style>
 <script src="three.min.js"></script>
 
@@ -1730,7 +1775,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   try{
     renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<600?1.15:1.5));
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -1738,30 +1783,30 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     renderer.toneMappingExposure=1.12;
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(35,1,.1,80);
-    camera.position.set(0,8.8,12.6);
+    camera.position.set(0,9.7,15.2);
     camera.lookAt(0,.05,0);
     scene.add(new THREE.HemisphereLight(0xc9e8ff,0x17251c,2.0));
-    const key=new THREE.DirectionalLight(0xffe5b2,3.2);
+    const key=new THREE.DirectionalLight(0xffe9c7,2.5);
     key.position.set(-4,9,6);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
     key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;
     key.shadow.bias=-.00025;scene.add(key);
-    const rimLight=new THREE.PointLight(0x39d6c0,30,13,2);
+    const rimLight=new THREE.PointLight(0x39d6c0,17,12,2);
     rimLight.position.set(4,3,-3);scene.add(rimLight);
-    const goldLight=new THREE.PointLight(0xffc66d,18,10,2);
+    const goldLight=new THREE.PointLight(0xffc66d,12,10,2);
     goldLight.position.set(-4,2,4);scene.add(goldLight);
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(7.8,96),new THREE.MeshStandardMaterial({color:0x08131b,roughness:.92,metalness:.05}));
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(6.8,96),new THREE.MeshStandardMaterial({color:0x08131b,roughness:.92,metalness:.05}));
     floor.rotation.x=-Math.PI/2;floor.position.y=-.42;floor.receiveShadow=true;scene.add(floor);
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(2.65,2.9,.48,96),new THREE.MeshStandardMaterial({color:0x24150f,roughness:.3,metalness:.55}));
-    base.position.y=-.02;base.scale.z=.72;base.castShadow=true;base.receiveShadow=true;scene.add(base);
-    const rim=new THREE.Mesh(new THREE.CylinderGeometry(4.55,4.55,.42,128),new THREE.MeshStandardMaterial({color:0x59371e,roughness:.27,metalness:.72}));
-    rim.position.y=.28;rim.scale.z=.72;rim.castShadow=true;rim.receiveShadow=true;scene.add(rim);
-    const goldEdge=new THREE.Mesh(new THREE.TorusGeometry(4.48,.055,12,128),new THREE.MeshStandardMaterial({color:0xe5bd6c,metalness:.86,roughness:.2}));
-    goldEdge.rotation.x=Math.PI/2;goldEdge.position.y=.51;goldEdge.scale.z=.72;scene.add(goldEdge);
-    const felt=new THREE.Mesh(new THREE.CircleGeometry(4.38,128),new THREE.MeshStandardMaterial({color:0x0d604b,roughness:.94,metalness:.02}));
-    felt.rotation.x=-Math.PI/2;felt.position.y=.505;felt.receiveShadow=true;scene.add(felt);
-    const innerRing=new THREE.Mesh(new THREE.TorusGeometry(3.95,.018,8,128),new THREE.MeshStandardMaterial({color:0xd5b16c,metalness:.8,roughness:.32}));
-    innerRing.rotation.x=Math.PI/2;innerRing.position.y=.514;innerRing.scale.z=.72;scene.add(innerRing);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.42,.52,96),new THREE.MeshStandardMaterial({color:0x24150f,roughness:.3,metalness:.55}));
+    base.position.y=-.02;base.scale.z=.78;base.castShadow=true;base.receiveShadow=true;scene.add(base);
+    const rim=new THREE.Mesh(new THREE.CylinderGeometry(3.72,3.72,.48,128),new THREE.MeshStandardMaterial({color:0x59371e,roughness:.27,metalness:.72}));
+    rim.position.y=.25;rim.scale.z=.78;rim.castShadow=true;rim.receiveShadow=true;scene.add(rim);
+    const goldEdge=new THREE.Mesh(new THREE.TorusGeometry(3.66,.045,12,128),new THREE.MeshStandardMaterial({color:0xe5bd6c,metalness:.86,roughness:.2}));
+    goldEdge.rotation.x=Math.PI/2;goldEdge.position.y=.50;goldEdge.scale.z=.78;scene.add(goldEdge);
+    const felt=new THREE.Mesh(new THREE.CircleGeometry(3.59,128),new THREE.MeshStandardMaterial({color:0x0d604b,roughness:.94,metalness:.02}));
+    felt.rotation.x=-Math.PI/2;felt.position.y=.49;felt.receiveShadow=true;scene.add(felt);
+    const innerRing=new THREE.Mesh(new THREE.TorusGeometry(3.28,.014,8,128),new THREE.MeshStandardMaterial({color:0xd5b16c,metalness:.8,roughness:.32}));
+    innerRing.rotation.x=Math.PI/2;innerRing.position.y=.497;innerRing.scale.z=.78;scene.add(innerRing);
     const emblem=new THREE.Group();emblem.position.y=.52;
     const emblemRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.018,8,64),new THREE.MeshStandardMaterial({color:0xe4c47b,metalness:.78,roughness:.3,transparent:true,opacity:.8}));
     emblemRing.rotation.x=Math.PI/2;emblem.add(emblemRing);
@@ -1776,10 +1821,10 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
     const glassGeo=new THREE.LatheGeometry(profile,40);
     glassGeo.rotateZ(-Math.PI/2);
-    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xb7f5df,metalness:.05,roughness:.09,transmission:.72,thickness:.34,ior:1.46,transparent:true,opacity:.82,clearcoat:1,clearcoatRoughness:.04}));
+    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xe7fff7,metalness:0,roughness:.035,transmission:.98,thickness:.16,ior:1.48,transparent:true,opacity:.24,clearcoat:1,clearcoatRoughness:.025,side:THREE.DoubleSide}));
     glass.castShadow=true;bottle.add(glass);
-    const core=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.94,8,20),new THREE.MeshPhysicalMaterial({color:0x08765b,roughness:.2,metalness:.18,clearcoat:1,clearcoatRoughness:.1}));
-    core.rotation.z=Math.PI/2;core.scale.set(1,1,.88);bottle.add(core);
+    const core=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.82,8,16),new THREE.MeshPhysicalMaterial({color:0x2b8068,roughness:.42,metalness:0,transparent:true,opacity:.22,transmission:.35,clearcoat:.5}));
+    core.rotation.z=Math.PI/2;core.scale.set(1,.7,.62);bottle.add(core);
     const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.34,32),new THREE.MeshPhysicalMaterial({color:0x91d9c2,metalness:.12,roughness:.12,transmission:.4,transparent:true,opacity:.8}));
     neck.rotation.z=Math.PI/2;neck.position.x=1.22;bottle.add(neck);
     const stopper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.17,32),new THREE.MeshStandardMaterial({color:0xd8ad5c,metalness:.88,roughness:.2}));
@@ -1840,5 +1885,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     sceneRoot.classList.remove("spin3d-ready");
   }
 })();
+</script>
+<script id="aurex-chat-collapse">
+(()=>{const panel=document.getElementById("room-chat"),button=document.getElementById("chat-collapse");if(!panel||!button)return;button.addEventListener("click",()=>{const collapsed=panel.classList.toggle("collapsed");button.setAttribute("aria-expanded",String(!collapsed));button.textContent=collapsed?"OPEN CHAT":"MINIMIZE";});})();
 </script>
 </body></html>
