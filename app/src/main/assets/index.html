@@ -528,6 +528,115 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 
 </style>
 
+
+<style id="aurex-uiux-refinement">
+:root{--aurex-gold:#d7b46a;--aurex-gold-hi:#f3d99b;--aurex-navy:#081321}
+.topbar{z-index:40;display:flex;align-items:center;gap:clamp(10px,2vw,22px);padding:calc(env(safe-area-inset-top,0px) + 8px) clamp(12px,3vw,30px) 8px}
+.topbar-left{flex:1 1 auto;min-width:0;gap:9px}
+.topbar-left>div{min-width:0}
+.brand{font-size:clamp(11px,1.2vw,13px);letter-spacing:.15em;white-space:nowrap}
+.room{font-size:clamp(8px,.9vw,10px);letter-spacing:.09em;white-space:nowrap}
+.topbar-actions{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(5px,.8vw,9px);flex-wrap:nowrap}
+.topbar-actions>.pill{white-space:nowrap;border-color:#d7b46a70}
+.aurex-social-trigger{height:36px!important;min-height:36px;padding:0 11px!important;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;background:linear-gradient(145deg,#182b40,#0a1727)!important;color:var(--aurex-gold-hi)!important;font:900 9px Inter,system-ui,sans-serif!important;letter-spacing:.1em;white-space:nowrap;box-shadow:0 5px 14px #0007}
+.room-mode-control{min-width:0}
+.room-mode-control select{width:100%;max-width:160px;min-width:0;height:36px;min-height:36px;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;background:#101b2b;color:var(--aurex-gold-hi);font-size:9px;letter-spacing:.04em}
+#truth-dare-history-button{height:36px;min-height:36px}
+.topbar .table-menu-trigger{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;font-size:22px}
+.stage{padding:clamp(72px,9vh,94px) 0 calc(env(safe-area-inset-bottom,0px) + 126px);min-height:100dvh}
+.scene{width:min(100vw,1080px);height:calc(100dvh - 220px);min-height:280px;max-height:740px;margin-inline:auto;overflow:visible;isolation:isolate}
+.table{border-radius:50%;backface-visibility:hidden;filter:drop-shadow(0 16px 22px #0008)}
+.table-shadow{filter:blur(34px);opacity:.88}
+.bottle-wrap{left:50%;top:50%;filter:drop-shadow(0 12px 14px #00110fbb) drop-shadow(0 0 8px #9fe8d455)}
+.bottle{border-color:#e8fff5;box-shadow:inset 0 5px 9px #ffffffb8,inset 0 -8px 13px #002c25,0 7px 14px #001a17}
+.seat{width:clamp(66px,8vw,92px);gap:4px;align-items:center}
+.seat .avatar{width:clamp(48px,5.4vw,60px);height:clamp(48px,5.4vw,60px);border-radius:13px;border:2px solid var(--aurex-gold);box-shadow:0 0 0 3px #0b1525,0 7px 18px #000b,inset 0 1px 6px #ffffff55;overflow:hidden}
+.seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.seat .name{max-width:100%;font-size:clamp(8px,.95vw,11px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1,.s2,.s3,.s4,.s5,.s6{right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.s1{left:50%;top:12%}
+.s2{left:87%;top:34%}
+.s3{left:84%;top:70%}
+.s4{left:50%;top:88%}
+.s5{left:16%;top:70%}
+.s6{left:13%;top:34%}
+.seat.open-seat{width:clamp(66px,7.5vw,84px);min-height:60px;min-width:60px;padding:3px}
+.seat.open-seat .avatar{width:46px;height:46px;min-width:46px;border:1px solid var(--aurex-gold);border-radius:12px;background:linear-gradient(145deg,#1a2b3d,#07111e);font-size:12px!important;font-weight:900;letter-spacing:.04em;color:#f5dfa5;box-shadow:0 0 0 3px #d7b46a20,0 6px 16px #0009}
+.seat.open-seat:active .avatar{transform:scale(.96)}
+.seat.selected .avatar,.seat.turn .avatar,.seat.voting .avatar{border-color:#f7e2a8;box-shadow:0 0 0 3px #d7b46a66,0 0 18px #d7b46a66,0 7px 18px #000a}
+.room-chat{width:min(94vw,480px);height:116px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px + var(--aurex-keyboard-offset,0px));padding:8px 10px;gap:6px;border:1px solid #d7b46a88;border-radius:15px;background:linear-gradient(155deg,#13283bf0,#071321f7);box-shadow:0 12px 30px #000b;backdrop-filter:blur(16px)}
+.chat-panel-head{height:20px;flex:0 0 20px}
+.chat-messages{flex:1;min-height:0;max-height:none;gap:4px;padding:2px 5px}
+.chat-composer{flex:0 0 38px;gap:8px}
+#room-chat-input,#room-chat-send{height:38px;min-height:38px}
+#room-chat-input{min-width:0;font-size:12px}
+#room-chat-send{min-width:66px;border:1px solid var(--aurex-gold-hi);border-radius:10px}
+.reaction-toolbar{gap:5px}
+.reaction-toolbar button{min-width:30px;min-height:30px}
+.room-chat.collapsed{height:39px;padding:8px 10px}
+#spin3d-canvas{filter:drop-shadow(0 18px 24px #0009);image-rendering:auto}
+@media(max-width:700px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:calc(env(safe-area-inset-top,0px) + 5px) 12px 5px}
+ .topbar-left{width:100%;gap:8px}
+ .profile-trigger{width:36px;height:36px;flex-basis:36px}
+ .topbar-actions{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+ .aurex-social-trigger{height:35px!important;min-height:35px;padding:0 10px!important}
+ .room-mode-control{flex:1 1 116px;min-width:0}
+ .room-mode-control select{max-width:none;width:100%;height:35px;min-height:35px}
+ .topbar-actions>.pill{height:35px;min-height:35px;display:flex;align-items:center;padding:0 9px;font-size:8px}
+ .topbar .table-menu-trigger{width:35px;height:35px;flex-basis:35px}
+ .stage{padding:116px 0 calc(env(safe-area-inset-bottom,0px) + 132px);min-height:100dvh}
+ .scene{width:100vw;height:calc(100dvh - 248px);min-height:250px;max-height:660px}
+ .seat{width:72px;gap:3px}
+ .seat .avatar{width:52px;height:52px;border-radius:12px;font-size:24px}
+ .seat .name{max-width:72px;font-size:9px}
+ .s1{left:50%;top:12%}.s2{left:87%;top:34%}.s3{left:84%;top:70%}.s4{left:50%;top:88%}.s5{left:16%;top:70%}.s6{left:13%;top:34%}
+ .seat.open-seat{width:64px;min-width:60px;min-height:58px}
+ .seat.open-seat .avatar{width:44px;height:44px;min-width:44px;font-size:11px!important}
+ .bottle-wrap{top:50%;width:clamp(160px,48vw,200px)}
+ .room-chat{width:calc(100vw - 20px);height:116px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px + var(--aurex-keyboard-offset,0px));padding:7px 8px}
+ .chat-composer{flex-basis:38px}
+ #room-chat-input,#room-chat-send{height:38px;min-height:38px}
+ .chat-messages{max-height:none}
+}
+@media(max-width:370px){
+ .topbar{padding-left:9px;padding-right:9px}
+ .brand{font-size:10px;letter-spacing:.12em}
+ .room{font-size:8px;letter-spacing:.06em}
+ .topbar-actions{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-auto-rows:34px;align-items:center}
+ .topbar-actions>.aurex-social-trigger{grid-column:1;grid-row:1}
+ .topbar-actions>#room-mode-control{grid-column:2;grid-row:1}
+ .topbar-actions>#table-menu-trigger{grid-column:3;grid-row:1}
+ .topbar-actions>.pill:not(#truth-dare-history-button){grid-column:1/-1;grid-row:2;justify-self:center;height:28px;min-height:28px}
+ .topbar-actions>#truth-dare-history-button{grid-column:1/-1;grid-row:2;justify-self:end}
+ .stage{padding-top:124px;padding-bottom:122px}
+ .scene{height:calc(100dvh - 246px);min-height:220px}
+ .seat{width:64px}
+ .seat .avatar{width:46px;height:46px;font-size:21px}
+ .seat .name{max-width:64px;font-size:8px}
+ .s2{left:88%}.s6{left:12%}.s3{left:86%}.s5{left:14%}
+ .seat.open-seat{width:60px;min-width:56px}
+ .seat.open-seat .avatar{width:42px;height:42px;min-width:42px}
+ .room-chat{height:108px;width:calc(100vw - 16px)}
+ .chat-composer{flex-basis:36px}
+ #room-chat-input,#room-chat-send{height:36px;min-height:36px}
+}
+@media(max-height:620px){
+ .stage{padding-top:104px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}
+ .scene{height:calc(100dvh - 198px);min-height:180px}
+ .seat .avatar{width:44px;height:44px;font-size:20px}
+ .seat.open-seat .avatar{width:40px;height:40px;min-width:40px}
+ .room-chat{height:82px;bottom:calc(env(safe-area-inset-bottom,0px) + 5px + var(--aurex-keyboard-offset,0px));padding:5px 8px;gap:3px}
+ .chat-panel-head{height:17px;flex-basis:17px}
+ .chat-messages{max-height:30px}
+ .chat-composer{flex-basis:30px}
+ #room-chat-input,#room-chat-send{height:30px;min-height:30px}
+ .room-chat.collapsed{height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+ .table,.seat .avatar,.room-chat{scroll-behavior:auto;transition:none!important}
+}
+</style>
 </head>
 <body><div id="intro-screen" role="status" aria-label="Duke hapur Spin the Bottle"><div class="intro-emblem">A</div><div class="intro-brand">AUREX STUDIO</div><div class="intro-game">SPIN THE BOTTLE</div><div class="intro-loading"><div class="intro-loading-label">LOADING GAME</div><div class="intro-progress"><span></span></div><div class="intro-caption">A PREMIUM 3D EXPERIENCE</div></div></div>
 <div id="guest-screen" role="dialog" aria-modal="true" aria-labelledby="guest-title"><div class="guest-card"><div class="guest-mark">A</div><div class="guest-title" id="guest-title">JOIN THE TABLE</div><div class="guest-subtitle">Enter the game instantly with your personal guest identity.</div><button id="guest-join" type="button">CONTINUE AS GUEST</button><div class="guest-note">YOUR GUEST NAME IS SAVED ON THIS DEVICE</div></div></div>
@@ -2110,7 +2219,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     // vertical separation between every layer (no coplanar surfaces).
     const tableGroup=new THREE.Group();scene.add(tableGroup);
     const makeLayer=(radiusX,radiusZ,height,centerY,material)=>{
-      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusX,radiusX,height,160,1,false),material);
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusX,radiusX,height,224,1,false),material);
       mesh.scale.z=radiusZ/radiusX;
       mesh.position.y=centerY;
       mesh.frustumCulled=true;
@@ -2131,7 +2240,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     makeLayer(3.68,2.18,.035,.4425,emeraldFelt);  // felt: .425 .. .460
 
     const addEllipseRing=(rx,rz,y,tube,material)=>{
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,tube,8,192),material);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,tube,10,256),material);
       ring.rotation.x=Math.PI/2;
       ring.position.y=y;
       ring.scale.set(rx,rz,1);
@@ -2163,13 +2272,13 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const bottleShadow=new THREE.Mesh(new THREE.CircleGeometry(.86,48),new THREE.MeshBasicMaterial({map:softShadowTexture,transparent:true,opacity:.58,depthWrite:false,side:THREE.DoubleSide}));
     bottleShadow.rotation.x=-Math.PI/2;bottleShadow.position.set(0,.463,0);bottleShadow.scale.z=.38;scene.add(bottleShadow);
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
-    const glassGeo=new THREE.LatheGeometry(profile,40);
+    const glassGeo=new THREE.LatheGeometry(profile,64);
     glassGeo.rotateZ(-Math.PI/2);
-    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf1fff9,metalness:0,roughness:.045,transmission:.98,thickness:.24,ior:1.46,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.25,attenuationColor:0xc6f5e5,attenuationDistance:2.4,side:THREE.DoubleSide}));
+    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf1fff9,metalness:0,roughness:.028,transmission:.98,thickness:.3,ior:1.46,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:.018,envMapIntensity:1.45,attenuationColor:0xc6f5e5,attenuationDistance:2.8,side:THREE.DoubleSide}));
     glass.castShadow=true;bottle.add(glass);
     const core=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.82,8,16),new THREE.MeshPhysicalMaterial({color:0x2b8068,roughness:.42,metalness:0,transparent:true,opacity:.22,transmission:.35,clearcoat:.5}));
     core.rotation.z=Math.PI/2;core.scale.set(1,.7,.62);bottle.add(core);
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.34,32),new THREE.MeshPhysicalMaterial({color:0x91d9c2,metalness:.12,roughness:.12,transmission:.4,transparent:true,opacity:.8}));
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.34,32),new THREE.MeshPhysicalMaterial({color:0x91d9c2,metalness:.12,roughness:.08,transmission:.55,transparent:true,opacity:.84}));
     neck.rotation.z=Math.PI/2;neck.position.x=1.22;bottle.add(neck);
     const stopper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.17,32),new THREE.MeshStandardMaterial({color:0xd8ad5c,metalness:.88,roughness:.2}));
     stopper.rotation.z=Math.PI/2;stopper.position.x=1.43;stopper.castShadow=true;bottle.add(stopper);
@@ -2448,4 +2557,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .truth-dare-history-item p{margin:5px 0 0;font-size:13px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.truth-dare-choice-area button{transition:none}.game-mode-card{animation:none}}
 </style>
+
+<script id="aurex-chat-keyboard-safe">
+(()=>{const panel=document.getElementById("room-chat"),input=document.getElementById("room-chat-input"),viewport=window.visualViewport;if(!panel||!input||!viewport)return;const update=()=>{const focused=document.activeElement===input;const offset=focused?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;panel.style.setProperty("--aurex-keyboard-offset",offset+"px")};input.addEventListener("focus",update);input.addEventListener("blur",()=>panel.style.setProperty("--aurex-keyboard-offset","0px"));viewport.addEventListener("resize",update);viewport.addEventListener("scroll",update);})();
+</script>
 </body></html>
