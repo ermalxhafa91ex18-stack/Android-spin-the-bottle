@@ -1528,7 +1528,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
   };
 
-  const connectSocket = (playerId, playerName, guestToken, roomId) => {
+  const connectSocket = (playerId, playerName, guestToken, roomId, invitationToken = "") => {
     if (!SERVER_WS) { const error = "SERVERI NUK ËSHTË KONFIGURUAR · GAME_SERVER_URL"; status(error); showErrorPopup(error); return; }
     if (!window.AndroidGameBridge?.connectGame) {
       const error = "LIDHJA NATIVE MULTIPLAYER NUK ËSHTË E DISPONUESHME";
@@ -1538,12 +1538,21 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
     activeGuest = { playerId, playerName, guestToken, roomId };
     status("DUKE U LIDHUR ME TAVOLINËN…");
-    const started = window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
+    const started = invitationToken && window.AndroidGameBridge.connectGameWithInvite
+      ? window.AndroidGameBridge.connectGameWithInvite(playerId, playerName, guestToken, roomId || "", profilePhotoData || "", invitationToken)
+      : window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
     if (!started) {
       const error = "NUK U NIS DOT LIDHJA MULTIPLAYER";
       if (lobbyJoinPending) failLobbyJoin(error);
       else { status(error); showErrorPopup(error); }
     }
+  };
+
+  window.AurexJoinPrivateRoom = (roomId, invitationToken) => {
+    if (!activeGuest || !roomId || !invitationToken) return false;
+    leavingTable = false;
+    connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, roomId, invitationToken);
+    return true;
   };
 
   const submitChoice = choice => {
