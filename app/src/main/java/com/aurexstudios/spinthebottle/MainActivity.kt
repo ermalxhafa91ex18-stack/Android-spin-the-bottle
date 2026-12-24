@@ -83,7 +83,7 @@ class MainActivity : Activity() {
                         ) {
                             pendingVoicePermissionRequest?.deny()
                             pendingVoicePermissionRequest = permissionRequest
-                            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), voicePermissionRequestCode)
+                            this@MainActivity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), voicePermissionRequestCode)
                         } else {
                             permissionRequest.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
                         }
