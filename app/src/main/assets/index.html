@@ -1725,7 +1725,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   canvas.setAttribute("aria-hidden","true");
   sceneRoot.prepend(canvas);
   const THREE=window.THREE;
-  let renderer,scene,camera,bottle,bottleSpin=null,lastFrame=0,raf=0;
+  let renderer,scene,camera,bottle,bottleSpin=null,restRotation=0,lastFrame=0,raf=0;
   const clock=new THREE.Clock();
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   try{
@@ -1820,9 +1820,10 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         const p=clamp((now-bottleSpin.start)/bottleSpin.duration,0,1);
         const eased=1-Math.pow(1-p,4);
         bottle.rotation.y=THREE.MathUtils.degToRad(bottleSpin.from+(bottleSpin.to-bottleSpin.from)*eased);
-        if(p>=1)bottleSpin=null;
+        if(p>=1){restRotation=THREE.MathUtils.degToRad(bottleSpin.to%360);bottleSpin=null;}
       }else{
-        bottle.rotation.y+=(0-bottle.rotation.y)*Math.min(1,dt*2.2);
+        const angleDelta=Math.atan2(Math.sin(restRotation-bottle.rotation.y),Math.cos(restRotation-bottle.rotation.y));
+        bottle.rotation.y+=angleDelta*Math.min(1,dt*4);
         bottle.position.y=.76+Math.sin(now*.0011)*.025;
       }
       const roundActive=sceneRoot.classList.contains("round-active");
