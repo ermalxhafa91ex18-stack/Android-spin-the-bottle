@@ -619,6 +619,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const kissButton = document.getElementById("kiss-choice");
   const refuseButton = document.getElementById("refuse-choice");
   let choiceDeadline = 0;
+  let serverClockOffset = 0;
+  const serverNow = () => Date.now() + serverClockOffset;
   let choicePromptOpen = false;
   let choiceSubmitted = false;
   let roundSpinnerId = "";
@@ -1216,8 +1218,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const deadline = Number(choosing
       ? (room?.roundDeadline || choiceDeadline || 0)
       : (room?.turnDeadline || 0));
-    const duration = 15000;
-    const remaining = deadline ? Math.max(0, Math.min(duration, deadline - Date.now())) : 0;
+    const duration = choosing ? 10000 : 15000;
+    const remaining = deadline ? Math.max(0, Math.min(duration, deadline - serverNow())) : 0;
     const progress = (remaining / duration) * 100;
     seats.forEach((seat, index) => {
       const player = room?.players?.find(entry => entry.seatIndex === index);
@@ -1293,6 +1295,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   };
 
   const handleMessage = message => {
+    if (Number.isFinite(Number(message.serverTime))) serverClockOffset = Number(message.serverTime) - Date.now();
     switch (message.type) {
       case "room-chat":
         appendRoomChat(message);
@@ -1500,7 +1503,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   };
 
   const submitChoice = choice => {
-    if (!choicePromptOpen || choiceSubmitted || !isConnected || Date.now() >= choiceDeadline) return;
+    if (!choicePromptOpen || choiceSubmitted || !isConnected || serverNow() >= choiceDeadline) return;
     const sent = window.AndroidGameBridge?.sendGameMessage?.(JSON.stringify({ type: "answer", choice }));
     if (sent) {
       choiceSubmitted = true;
@@ -1513,7 +1516,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   refuseButton?.addEventListener("click", () => submitChoice("REFUSE"));
   setInterval(() => {
     updateTurnRing();
-    if (choicePromptOpen && Date.now() >= choiceDeadline) {
+    if (choicePromptOpen && serverNow() >= choiceDeadline) {
       choicePromptOpen = false;
       choicePanel?.classList.remove("visible");
     }
