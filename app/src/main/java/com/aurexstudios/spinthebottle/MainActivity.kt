@@ -252,6 +252,17 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun copyText(value: String): Boolean {
+            return try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("AUREX invitation", value.take(2048)))
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
         fun socialApi(method: String, path: String, body: String, guestToken: String): String {
             var connection: HttpURLConnection? = null
             return try {
