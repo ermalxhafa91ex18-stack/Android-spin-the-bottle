@@ -954,7 +954,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const seated = !!myPlayer && myPlayer.seatIndex !== null && myPlayer.seatIndex !== undefined;
     if (standUpAction) {
       standUpAction.hidden = !seated;
-      standUpAction.disabled = room?.phase === "choosing";
+      standUpAction.disabled = room?.phase !== "waiting";
     }
     tableMenu?.querySelectorAll("[data-game-mode]").forEach(button => { button.disabled = !isConnected || room?.phase !== "waiting" || room?.turnPlayerId !== myPlayerId; });
     if (tableMenu) tableMenu.hidden = !tableMenuOpen;
