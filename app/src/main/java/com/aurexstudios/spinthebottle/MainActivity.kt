@@ -126,7 +126,11 @@ class MainActivity : Activity() {
         fun getPersistentDeviceId(): String = Settings.Secure.getString(this@MainActivity.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
 
         @JavascriptInterface
-        fun connectGame(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String): Boolean {
+        fun connectGame(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String): Boolean =
+            connectGameWithInvite(playerId, playerName, guestToken, roomId, photo, "")
+
+        @JavascriptInterface
+        fun connectGameWithInvite(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, invitationToken: String): Boolean {
             val endpoint = BuildConfig.GAME_SERVER_URL.trim()
             if (!endpoint.startsWith("wss://") && !endpoint.startsWith("ws://")) {
                 notifyGameStatus("GAME_SERVER_URL nuk është konfiguruar.")
@@ -148,6 +152,7 @@ class MainActivity : Activity() {
                             .put("capacity", 6)
                             .put("guestToken", guestToken)
                         if (isSupportedPlayerPhoto(photo)) join.put("photo", photo)
+                        if (invitationToken.length in 32..128) join.put("invitationToken", invitationToken)
                         val requestedRoomId = roomId.trim()
                         if (requestedRoomId.isNotEmpty()) {
                             try {
@@ -241,6 +246,53 @@ class MainActivity : Activity() {
                     ?: JSONObject().put("error", "Serveri nuk ktheu përgjigje.").toString()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Nuk u mor lista e tavolinave.").toString()
+            } finally {
+                connection?.disconnect()
+            }
+        }
+
+        @JavascriptInterface
+        fun copyText(value: String): Boolean {
+            return try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("AUREX invitation", value.take(2048)))
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun socialApi(method: String, path: String, body: String, guestToken: String): String {
+            var connection: HttpURLConnection? = null
+            return try {
+                val verb = method.uppercase()
+                if (verb !in setOf("GET", "POST", "PATCH", "DELETE")) throw IllegalArgumentException("Social API method not allowed.")
+                if (!path.startsWith("/api/") || path.contains("..") || path.contains("\\u0000")) throw IllegalArgumentException("Social API path is invalid.")
+                if (guestToken.isBlank() || guestToken.length > 256) throw IllegalArgumentException("Session token is invalid.")
+                val websocketUrl = BuildConfig.GAME_SERVER_URL.trim()
+                if (!websocketUrl.startsWith("wss://") && !websocketUrl.startsWith("ws://")) throw IllegalStateException("GAME_SERVER_URL nuk është konfiguruar.")
+                val httpBase = websocketUrl.replaceFirst(Regex("^wss://"), "https://").replaceFirst(Regex("^ws://"), "http://").removeSuffix("/ws").trimEnd('/')
+                connection = (URL(httpBase + path).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                    requestMethod = verb
+                    setRequestProperty("Origin", BuildConfig.GAME_SERVER_ORIGIN)
+                    setRequestProperty("Authorization", "Bearer $guestToken")
+                    setRequestProperty("Accept", "application/json")
+                    if (verb == "POST" || verb == "PATCH") {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
+                }
+                if (verb == "POST" || verb == "PATCH") {
+                    connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body.take(16000)) }
+                }
+                val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
+                stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: JSONObject().put("error", "Serveri nuk ktheu përgjigje.").toString()
+            } catch (error: Exception) {
+                JSONObject().put("error", error.message ?: "Social API request failed.").toString()
             } finally {
                 connection?.disconnect()
             }

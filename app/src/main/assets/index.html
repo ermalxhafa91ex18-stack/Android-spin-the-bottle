@@ -1528,7 +1528,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
   };
 
-  const connectSocket = (playerId, playerName, guestToken, roomId) => {
+  const connectSocket = (playerId, playerName, guestToken, roomId, invitationToken = "") => {
     if (!SERVER_WS) { const error = "SERVERI NUK ËSHTË KONFIGURUAR · GAME_SERVER_URL"; status(error); showErrorPopup(error); return; }
     if (!window.AndroidGameBridge?.connectGame) {
       const error = "LIDHJA NATIVE MULTIPLAYER NUK ËSHTË E DISPONUESHME";
@@ -1538,12 +1538,21 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
     activeGuest = { playerId, playerName, guestToken, roomId };
     status("DUKE U LIDHUR ME TAVOLINËN…");
-    const started = window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
+    const started = invitationToken && window.AndroidGameBridge.connectGameWithInvite
+      ? window.AndroidGameBridge.connectGameWithInvite(playerId, playerName, guestToken, roomId || "", profilePhotoData || "", invitationToken)
+      : window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
     if (!started) {
       const error = "NUK U NIS DOT LIDHJA MULTIPLAYER";
       if (lobbyJoinPending) failLobbyJoin(error);
       else { status(error); showErrorPopup(error); }
     }
+  };
+
+  window.AurexJoinPrivateRoom = (roomId, invitationToken) => {
+    if (!activeGuest || !roomId || !invitationToken) return false;
+    leavingTable = false;
+    connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, roomId, invitationToken);
+    return true;
   };
 
   const submitChoice = choice => {
@@ -1648,76 +1657,63 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const renderLobbyRooms = rooms => {
     if (!tableList || lobbyJoinPending) return;
     tableList.replaceChildren();
-    const availableTable = Array.isArray(rooms)
-      ? rooms.find(table => table && table.available !== false &&
-          Number(table.players || 0) + Number(table.reserved || 0) < Number(table.capacity || 6))
-      : null;
-    if (!availableTable) {
-      const empty = document.createElement("div");
-      empty.className = "lobby-message";
-      empty.textContent = "SERVERI PO PËRGATIT NJË TAVOLINË TË RE…";
-      tableList.appendChild(empty);
-      return;
-    }
-
-    const occupied = Math.max(0, Number(availableTable.players || 0) + Number(availableTable.reserved || 0));
-    const card = document.createElement("article");
-    card.className = "table-card selected";
-    const main = document.createElement("div");
-    main.className = "table-card-main";
-    const head = document.createElement("div");
-    head.className = "table-card-head";
-    const name = document.createElement("div");
-    name.className = "table-card-name";
-    name.textContent = "PUBLIC TABLE";
-    const state = document.createElement("div");
-    state.className = "table-card-state";
-    state.textContent = "AUTO MATCH";
-    head.append(name, state);
-
-    const felt = document.createElement("div");
-    felt.className = "table-card-felt";
-    for (let seat = 0; seat < 6; seat++) {
-      const dot = document.createElement("span");
-      dot.className = "table-card-seat" + (seat < occupied ? " filled" : "");
-      felt.appendChild(dot);
-    }
-    const bottom = document.createElement("div");
-    bottom.className = "table-card-bottom";
-    const count = document.createElement("div");
-    count.className = "table-card-count";
-    count.textContent = occupied + "/6 ";
-    const small = document.createElement("small");
-    small.textContent = "PLAYERS";
-    count.appendChild(small);
-    bottom.appendChild(count);
-    main.append(head, felt, bottom);
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "table-card-join";
-    button.textContent = "JOIN TABLE";
-    button.addEventListener("click", () => {
-      if (!activeGuest || button.disabled || lobbyJoinPending) return;
-      lobbyJoinPending = true;
-      button.disabled = true;
-      button.textContent = "JOINING…";
-      if (lobbyMessage) lobbyMessage.textContent = "SERVERI PO KËRKON NJË TAVOLINË ME VEND TË LIRË…";
-      if (lobbyRefreshTimer) { clearInterval(lobbyRefreshTimer); lobbyRefreshTimer = null; }
-      if (lobbyJoinTimeout) clearTimeout(lobbyJoinTimeout);
-      lobbyJoinTimeout = setTimeout(() => {
-        if (!lobbyJoinPending) return;
-        failLobbyJoin("KOHA MBAROI: SERVERI NUK KONFIRMOI HYRJEN BRENDA 15 SEKONDASH.");
-      }, 15000);
-      leavingTable = false;
-      // Empty roomId asks the backend to select a public table with a free seat,
-      // or create a new six-player table when every public table is full.
-      connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, "");
-    });
-    card.append(main, button);
-    tableList.appendChild(card);
+    const filter = document.createElement("input");
+    filter.type = "search";
+    filter.placeholder = "SEARCH PUBLIC ROOMS";
+    filter.setAttribute("aria-label", "Search public rooms");
+    filter.style.cssText = "width:100%;min-height:40px;margin:0 0 10px;padding:0 12px;border:1px solid #d7b46a55;border-radius:10px;background:#081321;color:#fff;font:12px Inter,system-ui,sans-serif";
+    const cards = document.createElement("div");
+    cards.style.cssText = "display:grid;gap:9px";
+    tableList.append(filter,cards);
+    const render = () => {
+      cards.replaceChildren();
+      const query = filter.value.trim().toLowerCase();
+      const visible = (Array.isArray(rooms) ? rooms : []).filter(room =>
+        room && room.visibility !== "private" &&
+        (!query || String(room.name || "").toLowerCase().includes(query) || String(room.theme || "").toLowerCase().includes(query))
+      );
+      if (!visible.length) {
+        const empty=document.createElement("div");
+        empty.className="lobby-message";
+        empty.textContent=query?"NO MATCHING PUBLIC ROOMS":"SERVERI PO PËRGATIT NJË TAVOLINË TË RE…";
+        cards.appendChild(empty);
+        return;
+      }
+      visible.forEach(table => {
+        const capacity=Math.max(1,Number(table.capacity)||6);
+        const occupied=Math.max(0,Number(table.players||0)+Number(table.reserved||0));
+        const available=table.available!==false&&occupied<capacity;
+        const card=document.createElement("article");
+        card.className="table-card";
+        const main=document.createElement("div");main.className="table-card-main";
+        const head=document.createElement("div");head.className="table-card-head";
+        const name=document.createElement("div");name.className="table-card-name";name.textContent=String(table.name||"PUBLIC TABLE");
+        const state=document.createElement("div");state.className="table-card-state";state.textContent=String(table.status||"waiting").toUpperCase();
+        head.append(name,state);
+        const felt=document.createElement("div");felt.className="table-card-felt";
+        for(let seat=0;seat<capacity;seat++){const dot=document.createElement("span");dot.className="table-card-seat"+(seat<occupied?" filled":"");felt.appendChild(dot)}
+        const bottom=document.createElement("div");bottom.className="table-card-bottom";
+        const count=document.createElement("div");count.className="table-card-count";count.textContent=occupied+"/"+capacity+" ";
+        const small=document.createElement("small");small.textContent="PLAYERS · "+Math.max(0,capacity-occupied)+" SEATS · "+String(table.theme||"emerald").toUpperCase();
+        count.appendChild(small);bottom.appendChild(count);main.append(head,felt,bottom);
+        const button=document.createElement("button");button.type="button";button.className="table-card-join";
+        button.textContent=available?"JOIN TABLE":"FULL";button.disabled=!available;
+        button.addEventListener("click",()=>{
+          if(!activeGuest||button.disabled||lobbyJoinPending)return;
+          lobbyJoinPending=true;button.disabled=true;button.textContent="JOINING…";
+          if(lobbyMessage)lobbyMessage.textContent="SERVERI PO VERIFIKON VENDIN E LIRË…";
+          if(lobbyRefreshTimer){clearInterval(lobbyRefreshTimer);lobbyRefreshTimer=null}
+          if(lobbyJoinTimeout)clearTimeout(lobbyJoinTimeout);
+          lobbyJoinTimeout=setTimeout(()=>{if(lobbyJoinPending)failLobbyJoin("KOHA MBAROI: SERVERI NUK KONFIRMOI HYRJEN BRENDA 15 SEKONDASH.")},15000);
+          leavingTable=false;
+          connectSocket(activeGuest.playerId,activeGuest.playerName,activeGuest.guestToken,String(table.id||""));
+        });
+        card.append(main,button);cards.appendChild(card);
+      });
+    };
+    filter.addEventListener("input",render);
+    render();
   };
-
   const refreshLobbyRooms = () => {
     if (!activeGuest || lobbyJoinPending) return;
     if (!window.AndroidGameBridge?.getPublicRooms) {
@@ -2186,7 +2182,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 <script id="aurex-chat-collapse">
 (()=>{const panel=document.getElementById("room-chat"),button=document.getElementById("chat-collapse");if(!panel||!button)return;button.addEventListener("click",()=>{const collapsed=panel.classList.toggle("collapsed");button.setAttribute("aria-expanded",String(!collapsed));button.textContent=collapsed?"OPEN CHAT":"MINIMIZE";});})();
 </script>
-</body></html>
+
 <style id="aurex-cinematic-ui">
 .reaction-toolbar{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2.4vw,12px);min-height:25px;flex:0 0 25px}
 .reaction-toolbar button{width:29px;height:25px;padding:0;border:1px solid #d7b46a35;border-radius:9px;background:#ffffff0a;font-size:16px;line-height:1;cursor:pointer}
@@ -2249,3 +2245,6 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 <style id="aurex-graphics-settings">
 .graphics-settings{margin-top:15px;padding-top:13px;border-top:1px solid #d7b46a33}.graphics-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.graphics-options button{min-height:34px;border:1px solid #d7b46a55;border-radius:9px;background:#081321;color:#d8c69e;font-size:9px;font-weight:900}.graphics-options button.active{border-color:#f3d99b;background:#d7b46a22;box-shadow:0 0 0 1px #f3d99b55}
 </style>
+
+<script src="social-world.js"></script>
+</body></html>
