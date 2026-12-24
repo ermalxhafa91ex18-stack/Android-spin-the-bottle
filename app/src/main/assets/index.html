@@ -1170,7 +1170,11 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     audioToggle.setAttribute("aria-pressed", String(audioEnabled));
     try { localStorage.setItem("aurex_audio_enabled_v1", String(audioEnabled)); } catch (_) {}
   });
-  audioVolume?.addEventListener("input", () => window.AurexCinematicEngine?.setVolume(Number(audioVolume.value) / 100));
+  audioVolume?.addEventListener("input", () => {
+    const volume = Number(audioVolume.value) / 100;
+    window.AurexCinematicEngine?.setVolume(volume);
+    try { localStorage.setItem("aurex_audio_volume_v1", String(audioVolume.value)); } catch (_) {}
+  });
   document.querySelectorAll(".avatar-frame-option").forEach(button => button.addEventListener("click", () => {
     const frame = button.dataset.frame || "";
     if (!validAvatarFrames.includes(frame)) return;
@@ -2046,7 +2050,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
           const AudioCtor=window.AudioContext||window.webkitAudioContext;
           if(AudioCtor){try{audioContext=audioContext||new AudioCtor();audioContext.resume?.();}catch(_){audioEnabled=false;}}
           else audioEnabled=false;
-        }
+        }else audioContext?.suspend?.();
         return audioEnabled;
       },
       setVolume(value){masterVolume=clamp01(Number(value)||0);},
@@ -2085,12 +2089,12 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     };
     window.AurexCinematicEngine=cinematicEngine;
     let savedTheme="royal-emerald",savedVolume=35;
-    try{savedTheme=localStorage.getItem("aurex_table_theme_v1")||savedTheme;}catch(_){}
+    try{savedTheme=localStorage.getItem("aurex_table_theme_v1")||savedTheme;const storedVolume=localStorage.getItem("aurex_audio_volume_v1");if(storedVolume!==null&&Number.isFinite(Number(storedVolume)))savedVolume=Math.max(0,Math.min(100,Number(storedVolume)));}catch(_){}
     if(!themePresets[savedTheme])savedTheme="royal-emerald";
     cinematicEngine.setTheme(savedTheme);
     document.querySelectorAll(".theme-option").forEach(button=>button.classList.toggle("active",button.dataset.theme===savedTheme));
     const volumeControl=document.getElementById("audio-volume");
-    if(volumeControl)savedVolume=Number(volumeControl.value)||35;
+    if(volumeControl)volumeControl.value=String(savedVolume);
     cinematicEngine.setVolume(savedVolume/100);
     let spinSeen=false;
     const frame=()=>{
@@ -2104,7 +2108,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       if(spinning&&!spinSeen){
         const from=parseFloat(getComputedStyle(document.querySelector(".bottle")).getPropertyValue("--spin-from"))||0;
         const to=parseFloat(getComputedStyle(document.querySelector(".bottle")).getPropertyValue("--spin-to"))||1440;
-        bottleSpin={start:now,duration:3200,from,to};
+        bottleSpin={start:now,duration:prefersReducedMotion?180:3200,from,to};
       }
       if(!spinning&&spinSeen)bottleSpin=null;
       spinSeen=spinning;
@@ -2116,12 +2120,12 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       }else{
         const angleDelta=Math.atan2(Math.sin(restRotation-bottle.rotation.y),Math.cos(restRotation-bottle.rotation.y));
         bottle.rotation.y+=angleDelta*Math.min(1,dt*4);
-        bottle.position.y=.76+Math.sin(now*.0011)*.025;
+        bottle.position.y=prefersReducedMotion?.76:(.76+Math.sin(now*.0011)*.025);
       }
       const roundActive=sceneRoot.classList.contains("round-active");
       bottle.visible=!roundActive;
       bottleShadow.visible=!roundActive;
-      dust.rotation.y+=dt*.025;
+      if(!prefersReducedMotion)dust.rotation.y+=dt*.025;
       cinematicEngine.update(dt,now);
       renderer.render(scene,camera);
     };
@@ -2137,7 +2141,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
         const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
         list.forEach(material=>{if(!materials.has(material)){materials.add(material);Object.values(material).forEach(value=>{if(value?.isTexture)textures.add(value);});material.dispose();}});
       });
-      textures.forEach(texture=>texture.dispose());environmentMap.dispose();renderer.dispose();
+      textures.forEach(texture=>texture.dispose());environmentMap.dispose();audioContext?.close?.();renderer.dispose();
     });
   }catch(error){
     console.error("3D scene initialization failed:",error);
@@ -2202,4 +2206,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .seat[data-presence="away"] .avatar:after{background:#94a3b8;box-shadow:0 0 5px #94a3b855}
 @keyframes aurex-presence-breathe{from{opacity:.62}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.seat[data-presence="reconnecting"] .avatar:after{animation:none}}
+</style>
+
+<style id="aurex-reduced-motion-effects">
+@media(prefers-reduced-motion:reduce){.gift-arrival,.reaction-float{animation:none;opacity:1}.neutral-reveal{animation:none;opacity:.75}}
 </style>
