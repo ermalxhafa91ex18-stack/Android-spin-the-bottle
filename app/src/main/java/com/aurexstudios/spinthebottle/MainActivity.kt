@@ -2,11 +2,13 @@ package com.aurexstudios.spinthebottle
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.Manifest
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,6 +20,7 @@ import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
 import android.webkit.JsPromptResult
+import android.webkit.PermissionRequest
 import android.widget.EditText
 import android.webkit.JavascriptInterface
 import android.widget.Toast
@@ -46,6 +49,8 @@ class MainActivity : Activity() {
     private var receiverRegistered = false
     private var profilePhotoCallback: ValueCallback<Array<Uri>>? = null
     private val profilePhotoRequestCode = 2407
+    private val voicePermissionRequestCode = 2410
+    private var pendingVoicePermissionRequest: PermissionRequest? = null
 
     private val downloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -64,6 +69,30 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             webViewClient = WebViewClient()
             webChromeClient = object : WebChromeClient() {
+                override fun onPermissionRequest(request: PermissionRequest?) {
+                    val permissionRequest = request ?: return
+                    runOnUiThread {
+                        val trustedOrigin = permissionRequest.origin.toString().startsWith("file:///android_asset")
+                        val wantsAudio = permissionRequest.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                        if (!trustedOrigin || !wantsAudio) {
+                            permissionRequest.deny()
+                            return@runOnUiThread
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            pendingVoicePermissionRequest?.deny()
+                            pendingVoicePermissionRequest = permissionRequest
+                            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), voicePermissionRequestCode)
+                        } else {
+                            permissionRequest.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                        }
+                    }
+                }
+
+                override fun onPermissionRequestCanceled(request: PermissionRequest?) {
+                    if (pendingVoicePermissionRequest === request) pendingVoicePermissionRequest = null
+                }
                 override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult?): Boolean {
                     val input = EditText(this@MainActivity).apply {
                         setSingleLine(true)
@@ -382,6 +411,21 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == voicePermissionRequestCode) {
+            val request = pendingVoicePermissionRequest
+            pendingVoicePermissionRequest = null
+            if (request != null) {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                } else {
+                    request.deny()
+                }
+            }
+        }
+    }
+
     @Deprecated("Deprecated by Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -499,6 +543,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingVoicePermissionRequest?.deny()
+        pendingVoicePermissionRequest = null
         if (receiverRegistered) unregisterReceiver(downloadReceiver)
         updateExecutor.shutdownNow()
         gameSocket?.close(1000, "Activity destroyed")
