@@ -552,7 +552,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   </div>
 </div>
 <main class="stage">
-<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button><div><div class="brand">AUREX STUDIOS</div><div class="room">SPIN THE BOTTLE · 3D TABLE</div></div></div><div class="topbar-actions"><div id="room-mode-control" class="room-mode-control" hidden><select id="room-game-mode" aria-label="Game mode"><option value="CLASSIC">CLASSIC MODE</option><option value="TRUTH_OR_DARE">TRUTH OR DARE</option></select></div><button id="truth-dare-history-button" class="profile-trigger" type="button" hidden>HISTORY</button><div class="pill">ROOM  ·  6 PLAYERS</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
+<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button><div><div class="brand">AUREX STUDIOS</div><div class="room">SPIN THE BOTTLE · 3D TABLE</div></div></div><div class="topbar-actions"><div id="room-mode-control" class="room-mode-control" hidden><select id="room-game-mode" aria-label="Game mode"><option value="CLASSIC">CLASSIC MODE</option><option value="TRUTH_OR_DARE">TRUTH OR DARE</option></select></div><button id="truth-dare-history-button" class="pill" type="button" hidden>HISTORY</button><div class="pill">ROOM  ·  6 PLAYERS</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
 <section class="scene" aria-label="Pamje paraprake e tavolinës rrethore 3D">
 <div class="halo"></div><div class="table-shadow"></div>
 <div class="table"><div class="center-mark" aria-hidden="true"><svg class="table-emblem" viewBox="0 0 1000 620" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -1629,6 +1629,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         status("RADHA KALOI TE LOJTARI TJETËR");
         break;
       case "error":
+        renderGameModeControls();
         if (lobbyJoinPending) clearLobbyJoinPending();
         if (leavingTable) {
           leavingTable = false;
