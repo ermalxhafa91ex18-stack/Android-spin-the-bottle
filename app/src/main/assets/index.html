@@ -1904,10 +1904,13 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       new THREE.MeshStandardMaterial({color:0x08131b,roughness:.96,metalness:0})
     );
     floor.rotation.x=-Math.PI/2;floor.position.y=-.43;scene.add(floor);
-    const tableShadow=new THREE.Mesh(
-      new THREE.CircleGeometry(4.25,96),
-      new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false})
-    );
+    const shadowCanvas=document.createElement("canvas");shadowCanvas.width=128;shadowCanvas.height=128;
+    const shadowContext=shadowCanvas.getContext("2d");
+    const shadowGradient=shadowContext.createRadialGradient(64,64,2,64,64,64);
+    shadowGradient.addColorStop(0,"rgba(0,0,0,.34)");shadowGradient.addColorStop(.58,"rgba(0,0,0,.16)");shadowGradient.addColorStop(1,"rgba(0,0,0,0)");
+    shadowContext.fillStyle=shadowGradient;shadowContext.fillRect(0,0,128,128);
+    const softShadowTexture=new THREE.CanvasTexture(shadowCanvas);
+    const tableShadow=new THREE.Mesh(new THREE.CircleGeometry(4.25,96),new THREE.MeshBasicMaterial({map:softShadowTexture,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));
     tableShadow.rotation.x=-Math.PI/2;tableShadow.position.set(0,-.405,0);tableShadow.scale.z=.62;scene.add(tableShadow);
 
     // Royal Emerald Table: one coherent elliptical stack with deliberate
@@ -1964,6 +1967,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     centerPoint.position.set(0,.529,0);tableGroup.add(centerPoint);
     // Physically shaded glass bottle with an emerald inner core and gold label.
     bottle=new THREE.Group();bottle.position.set(0,.76,0);scene.add(bottle);
+    const bottleShadow=new THREE.Mesh(new THREE.CircleGeometry(.86,48),new THREE.MeshBasicMaterial({map:softShadowTexture,transparent:true,opacity:.58,depthWrite:false,side:THREE.DoubleSide}));
+    bottleShadow.rotation.x=-Math.PI/2;bottleShadow.position.set(0,.463,0);bottleShadow.scale.z=.38;scene.add(bottleShadow);
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
     const glassGeo=new THREE.LatheGeometry(profile,40);
     glassGeo.rotateZ(-Math.PI/2);
@@ -2115,6 +2120,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       }
       const roundActive=sceneRoot.classList.contains("round-active");
       bottle.visible=!roundActive;
+      bottleShadow.visible=!roundActive;
       dust.rotation.y+=dt*.025;
       cinematicEngine.update(dt,now);
       renderer.render(scene,camera);
@@ -2125,13 +2131,13 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     window.addEventListener("pagehide",()=>{
       if(raf)cancelAnimationFrame(raf);raf=0;
       resizeObserver?.disconnect();window.removeEventListener("resize",resize);
-      const geometries=new Set(),materials=new Set();
+      const geometries=new Set(),materials=new Set(),textures=new Set();
       scene?.traverse(object=>{
         if(object.geometry&&!geometries.has(object.geometry)){geometries.add(object.geometry);object.geometry.dispose();}
         const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
-        list.forEach(material=>{if(!materials.has(material)){materials.add(material);material.dispose();}});
+        list.forEach(material=>{if(!materials.has(material)){materials.add(material);Object.values(material).forEach(value=>{if(value?.isTexture)textures.add(value);});material.dispose();}});
       });
-      environmentMap.dispose();renderer.dispose();
+      textures.forEach(texture=>texture.dispose());environmentMap.dispose();renderer.dispose();
     });
   }catch(error){
     console.error("3D scene initialization failed:",error);
