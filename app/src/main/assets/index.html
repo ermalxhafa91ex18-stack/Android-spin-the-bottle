@@ -2005,43 +2005,45 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const labelMark=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshStandardMaterial({color:0x8e2638,metalness:.15,roughness:.25}));
     labelMark.position.set(0,.22,.26);bottle.add(labelMark);
 
-    // Use the exact Shishe.png artwork already bundled in Android assets.
-    // The artwork is laid flat on the existing 3D bottle axis so it keeps the
-    // same spin pivot, target angle, lighting, reflections and contact shadow.
-    const bottleArtworkTexture=new THREE.TextureLoader().load(
-      "1797932206556.png",
-      texture=>{
-        texture.colorSpace=THREE.SRGBColorSpace;
-        texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-        texture.needsUpdate=true;
-        glass.visible=false;
-        core.visible=false;
-        neck.visible=false;
-        stopper.visible=false;
-        label.visible=false;
-        labelMark.visible=false;
-      },
-      undefined,
-      error=>console.warn("Bottle artwork could not be loaded; keeping the 3D glass bottle.",error)
-    );
-    const bottleArtworkMaterial=new THREE.MeshPhysicalMaterial({
-      map:bottleArtworkTexture,
-      color:0xffffff,
-      metalness:.08,
-      roughness:.18,
-      clearcoat:1,
-      clearcoatRoughness:.08,
-      envMapIntensity:1.15,
-      transparent:true,
-      alphaTest:.015,
-      depthWrite:false,
-      side:THREE.DoubleSide
-    });
-    const bottleArtwork=new THREE.Mesh(new THREE.PlaneGeometry(2.85,.78),bottleArtworkMaterial);
-    bottleArtwork.rotation.x=-Math.PI/2;
-    bottleArtwork.position.y=.285;
-    bottleArtwork.renderOrder=2;
-    bottle.add(bottleArtwork);
+    // Load the supplied bottle artwork from Android assets and map it upright
+    // onto the existing 3D spin group. Keep the original pivot and spin logic.
+    const bottleImage=new Image();
+    bottleImage.onload=()=>{
+      const bottleArtworkTexture=new THREE.Texture(bottleImage);
+      bottleArtworkTexture.colorSpace=THREE.SRGBColorSpace;
+      bottleArtworkTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      bottleArtworkTexture.needsUpdate=true;
+      const bottleArtworkMaterial=new THREE.MeshPhysicalMaterial({
+        map:bottleArtworkTexture,
+        color:0xffffff,
+        metalness:.04,
+        roughness:.24,
+        clearcoat:.9,
+        clearcoatRoughness:.12,
+        transparent:true,
+        alphaTest:.015,
+        depthWrite:false,
+        side:THREE.DoubleSide
+      });
+      const artworkAspect=bottleImage.naturalWidth/Math.max(1,bottleImage.naturalHeight);
+      const artworkHeight=2.45/Math.max(1,artworkAspect);
+      const bottleArtwork=new THREE.Mesh(
+        new THREE.PlaneGeometry(2.45,artworkHeight),
+        bottleArtworkMaterial
+      );
+      // PlaneGeometry already faces the camera (+Z); do not lay it flat on the table.
+      bottleArtwork.position.set(0,0,.31);
+      bottleArtwork.renderOrder=3;
+      bottle.add(bottleArtwork);
+      glass.visible=false;
+      core.visible=false;
+      neck.visible=false;
+      stopper.visible=false;
+      label.visible=false;
+      labelMark.visible=false;
+    };
+    bottleImage.onerror=()=>console.error("Could not load Shishe.png from Android assets.");
+    bottleImage.src="file:///android_asset/1797932206556.png";
 
     // Restrained floating dust motes for depth without heavy GPU cost.
     const count=38,positions=new Float32Array(count*3);
