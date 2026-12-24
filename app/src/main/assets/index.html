@@ -620,6 +620,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const refuseButton = document.getElementById("refuse-choice");
   let choiceDeadline = 0;
   let serverClockOffset = 0;
+  let hasClockSync = false;
   const serverNow = () => Date.now() + serverClockOffset;
   let choicePromptOpen = false;
   let choiceSubmitted = false;
@@ -1321,7 +1322,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       const receivedAt = Date.now();
       const roundTrip = Math.max(0, receivedAt - Number(message.clientTime));
       serverClockOffset = Number(message.serverTime) - (Number(message.clientTime) + roundTrip / 2);
-    } else if (Number.isFinite(Number(message.serverTime))) serverClockOffset = Number(message.serverTime) - Date.now();
+      hasClockSync = true;
+    } else if (!hasClockSync && Number.isFinite(Number(message.serverTime))) serverClockOffset = Number(message.serverTime) - Date.now();
     switch (message.type) {
       case "clock-pong":
         break;
