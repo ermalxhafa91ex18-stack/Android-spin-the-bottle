@@ -1864,6 +1864,42 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .seat .avatar{width:43px;height:43px}.room-chat{height:84px}.chat-messages{max-height:32px}
 }
 </style>
+
+<style id="aurex-chat-readable-height">
+/* Give the room chat enough vertical space to show several readable messages */
+.room-chat{
+  height:166px!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+}
+.chat-messages{
+  min-height:78px!important;
+  max-height:112px!important;
+  flex:1 1 auto!important;
+  overflow-y:auto!important;
+}
+.chat-message{flex-shrink:0}
+@media(max-width:650px){
+  .room-chat{
+    height:158px!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;
+    padding:8px 9px!important;
+    gap:5px!important;
+  }
+  .chat-messages{min-height:72px!important;max-height:104px!important}
+}
+@media(max-height:620px){
+  .room-chat{
+    height:148px!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 7px)!important;
+  }
+  .chat-messages{min-height:66px!important;max-height:92px!important}
+}
+@media(max-height:620px) and (max-width:650px){
+  .room-chat{height:148px!important}
+  .chat-messages{min-height:66px!important;max-height:92px!important}
+}
+</style>
+
 <script src="three.min.js"></script>
 
 <script id="spin3d-runtime">
