@@ -1520,6 +1520,12 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         break;
       case "challenge-started":
         showGameModeChallenge(message);
+        if (message.mode === "TRUTH" || message.mode === "DARE") {
+          const targetIndex=getSeatIndex(message.targetPlayerId);
+          if(targetIndex>=0)seats[targetIndex].classList.add(message.mode==="TRUTH"?"truth-selected":"dare-selected");
+          window.AurexCinematicEngine?.setMode(message.mode==="TRUTH"?"TRUTH_RESULT":"DARE_RESULT",[message.targetPlayerId]);
+          window.AurexCinematicEngine?.playSound(message.mode==="TRUTH"?"TRUTH_SELECTED":"DARE_SELECTED");
+        }
         status("SFIDË E RE · "+String(message.mode||"").replaceAll("_"," "));
         break;
       case "challenge-completed":
@@ -2188,14 +2194,18 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       SPIN_VIEW:sceneRoot.clientWidth<650?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2},
       SELECTION_VIEW:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16},
       KISS_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18},
-      REFUSE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18}
+      REFUSE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18},
+      TRUTH_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.6,lookY:.16}:{x:0,y:8.9,z:13.6,lookY:.16},
+      DARE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.6,lookY:.16}:{x:0,y:8.9,z:13.6,lookY:.16}
     };
     const lightingModes={
       NORMAL:{key:2.0,rim:9,gold:7,keyColor:0xffe9c7,rimColor:0x39d6c0,goldColor:0xffc66d},
       SPINNING:{key:2.15,rim:11,gold:9,keyColor:0xffedcf,rimColor:0x4be0c5,goldColor:0xffd17a},
       SELECTED:{key:2.0,rim:10,gold:11,keyColor:0xffedcf,rimColor:0x65d8bd,goldColor:0xffd98d},
       KISS_RESULT:{key:1.9,rim:8,gold:12,keyColor:0xffe1ca,rimColor:0xd78c9d,goldColor:0xffd09a},
-      REFUSE_RESULT:{key:1.8,rim:7,gold:7,keyColor:0xdce8f7,rimColor:0x9cb6d0,goldColor:0xd5dce8}
+      REFUSE_RESULT:{key:1.8,rim:7,gold:7,keyColor:0xdce8f7,rimColor:0x9cb6d0,goldColor:0xd5dce8},
+      TRUTH_RESULT:{key:2.1,rim:12,gold:10,keyColor:0xd7e6ff,rimColor:0x397dff,goldColor:0xf3d99b},
+      DARE_RESULT:{key:2.0,rim:12,gold:10,keyColor:0xffd8df,rimColor:0xe52e50,goldColor:0xf3d99b}
     };
     const lightingColors={};
     Object.keys(lightingModes).forEach(mode=>{lightingColors[mode]={key:new THREE.Color(lightingModes[mode].keyColor),rim:new THREE.Color(lightingModes[mode].rimColor),gold:new THREE.Color(lightingModes[mode].goldColor)};});
@@ -2205,7 +2215,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       "ruby-red":{felt:0x651b2b,wood:0x1b0b0c,woodLight:0x351719,gold:0xc88a7b,goldBright:0xf0c1a8,cushion:0x210e13},
       "midnight-blue":{felt:0x102b50,wood:0x080f1c,woodLight:0x17263d,gold:0xc9ad70,goldBright:0xf0d89b,cushion:0x0b1b31}
     };
-    const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_SPIN:[330,440],BOTTLE_SLOWDOWN:[392,330],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
+    const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_SPIN:[330,440],BOTTLE_SLOWDOWN:[392,330],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],TRUTH_SELECTED:[587,740,880],DARE_SELECTED:[392,494,622],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
     let currentMode="NORMAL",activeCameraMode="DEFAULT_VIEW",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
     let audioContext=null,audioEnabled=false,masterVolume=.35,activeOscillators=[],spinStartedAt=0,spinAudioStage=0;
     const clamp01=value=>Math.max(0,Math.min(1,value));
@@ -2418,6 +2428,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .truth-dare-choice-area[hidden]{display:none!important}
 .truth-dare-choice-area button{min-height:52px;border:1px solid #f3d99b;border-radius:12px;color:#fff;font-weight:1000;letter-spacing:.12em;box-shadow:0 8px 20px #0008;transition:transform .18s ease,filter .18s ease}
 .truth-dare-choice-area button:active{transform:scale(.97)}
+.seat.truth-selected .avatar{border-color:#75aaff;box-shadow:0 0 0 5px #3179ff88,0 0 28px #3179ff,0 8px 22px #000d}
+.seat.dare-selected .avatar{border-color:#ff9aaa;box-shadow:0 0 0 5px #e52e5088,0 0 28px #e52e50,0 8px 22px #000d}
 #truth-dare-truth{background:linear-gradient(145deg,#174fbd,#071c53);box-shadow:0 0 22px #3179ff55}
 #truth-dare-dare{background:linear-gradient(145deg,#a51f3d,#4b091a);box-shadow:0 0 22px #f02e4d44}
 .game-mode-card{animation:truth-dare-card-in .38s cubic-bezier(.2,.8,.2,1) both}
