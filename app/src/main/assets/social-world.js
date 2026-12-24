@@ -28,23 +28,24 @@ const status=msg=>{contentEl.innerHTML='<div class="aurex-social-status">'+esc(m
 const avatar=p=>p.photo?'<span class="aurex-social-avatar"><img src="'+esc(p.photo)+'" alt=""></span>':'<span class="aurex-social-avatar">♙</span>';
 const row=(p,meta,buttons)=>'<article class="aurex-social-row">'+avatar(p)+'<div class="aurex-social-main"><div class="aurex-social-name">'+esc(p.name||"Lojtar")+'</div><div class="aurex-social-meta">'+esc(meta||"")+'</div></div><div class="aurex-social-actions">'+buttons+'</div></article>';
 const btn=(label,attr)=>'<button class="aurex-social-action" type="button" '+attr+'>'+esc(label)+'</button>';
-let voicePeer=null,voiceStream=null,voicePartnerId="",voicePartnerName="",voiceCallId="",incomingVoiceOffer=null,voicePollTimer=null;
+let voicePeer=null,voiceStream=null,voicePartnerId="",voicePartnerName="",voiceCallId="",incomingVoiceOffer=null,voicePollTimer=null,voiceSignalReady=false,pendingVoiceIce=[];
 const voiceSetStatus=(message,actions="")=>{if(!voiceStatusEl)return;voiceStatusEl.hidden=false;voiceStatusEl.innerHTML=esc(message)+actions;};
 const sendVoiceSignal=(recipientId,roomId,signalType,payload={})=>api("POST","/api/social-world/voice/signals",{recipientId,roomId,signalType,payload});
+const flushVoiceIce=()=>{voiceSignalReady=true;const pending=pendingVoiceIce.splice(0);pending.forEach(candidate=>{try{sendVoiceSignal(voicePartnerId,voiceCallId,"ICE",candidate)}catch(e){voiceSetStatus(e.message)}})};
 const makeVoicePeer=async()=>{
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error("Pajisja ose WebView nuk mbështet thirrjet zanore.");
  voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
  const peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
  voiceStream.getTracks().forEach(track=>peer.addTrack(track,voiceStream));
  peer.ontrack=event=>{voiceAudio.srcObject=event.streams[0];voiceAudio.play().catch(()=>{});};
- peer.onicecandidate=event=>{if(event.candidate&&voicePartnerId&&voiceCallId){try{sendVoiceSignal(voicePartnerId,voiceCallId,"ICE",event.candidate.toJSON())}catch(e){voiceSetStatus(e.message)}}};
+ peer.onicecandidate=event=>{if(event.candidate&&voicePartnerId&&voiceCallId){const candidate=event.candidate.toJSON();if(!voiceSignalReady)pendingVoiceIce.push(candidate);else{try{sendVoiceSignal(voicePartnerId,voiceCallId,"ICE",candidate)}catch(e){voiceSetStatus(e.message)}}}};
  peer.onconnectionstatechange=()=>{if(["failed","disconnected","closed"].includes(peer.connectionState)&&voicePeer===peer)voiceSetStatus("Lidhja zanore u ndërpre.")};
  voicePeer=peer;return peer;
 };
 const endVoiceCall=(notify=true)=>{
  const partner=voicePartnerId,call=voiceCallId;
  if(notify&&partner&&call){try{sendVoiceSignal(partner,call,"HANGUP",{})}catch(_){}}
- voicePeer?.close();voicePeer=null;
+ voicePeer?.close();voicePeer=null;voiceSignalReady=false;pendingVoiceIce=[];
  voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
  voiceAudio.srcObject=null;voicePartnerId="";voicePartnerName="";voiceCallId="";incomingVoiceOffer=null;
  voiceSetStatus("Thirrja zanore u mbyll.");if(!overlay.classList.contains("open"))stopVoicePolling();
@@ -57,7 +58,7 @@ const acceptVoiceOffer=async()=>{
   await peer.setRemoteDescription(new RTCSessionDescription(offer.payload));
   const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
   sendVoiceSignal(voicePartnerId,voiceCallId,"ANSWER",peer.localDescription.toJSON());
-  incomingVoiceOffer=null;
+  flushVoiceIce();incomingVoiceOffer=null;
   voiceSetStatus("Thirrje zanore aktive me "+voicePartnerName+' <button id="sw-voice-end" class="aurex-social-action" type="button">MBYLL THIRRJEN</button>');
   voiceStatusEl.querySelector("#sw-voice-end").onclick=()=>endVoiceCall(true);
  }catch(e){endVoiceCall(false);voiceSetStatus("Thirrja dështoi: "+e.message)}
@@ -69,6 +70,7 @@ const startVoiceCall=async(friendId,friendName)=>{
   const peer=await makeVoicePeer();
   const offer=await peer.createOffer();await peer.setLocalDescription(offer);
   sendVoiceSignal(voicePartnerId,voiceCallId,"OFFER",peer.localDescription.toJSON());
+  flushVoiceIce();
   voiceSetStatus("Po thërret "+voicePartnerName+' <button id="sw-voice-end" class="aurex-social-action" type="button">ANULO</button>');
   voiceStatusEl.querySelector("#sw-voice-end").onclick=()=>endVoiceCall(true);
   startVoicePolling();
