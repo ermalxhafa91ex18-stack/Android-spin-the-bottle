@@ -1530,6 +1530,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         break;
       case "challenge-completed":
         showGameModeChallenge(null);
+        seats.forEach(seat=>seat.classList.remove("truth-selected","dare-selected"));
+        window.AurexCinematicEngine?.setMode("DEFAULT_VIEW");
         status("SFIDA PËRFUNDOI · "+String(message.result||""));
         break;
       case "round-started":
