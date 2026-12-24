@@ -811,6 +811,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       if (!wasAtBottom) chatMessages.scrollTop = Math.max(0, chatMessages.scrollTop - removedHeight);
     }
     if (wasAtBottom) chatMessages.scrollTop = chatMessages.scrollHeight;
+    if (message.playerId !== myPlayerId) window.AurexCinematicEngine?.playSound("MESSAGE_RECEIVED");
   };
   const scene = document.querySelector(".scene");
   const showRoundFocus = () => {
@@ -825,6 +826,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const clearRoundFocus = () => {
     if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
     scene?.querySelector(".kiss-reveal")?.remove();
+    scene?.querySelector(".neutral-reveal")?.remove();
     scene?.querySelectorAll(".avatar.kiss-photo").forEach(avatar => {
       avatar.classList.remove("kiss-photo");
       avatar.style.removeProperty("--kiss-dx");
@@ -1454,6 +1456,12 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           kiss.textContent = "💋";
           kiss.setAttribute("aria-label", "Të dy lojtarët zgjodhën KISS");
           scene.appendChild(kiss);
+        } else if (scene) {
+          const neutral = document.createElement("div");
+          neutral.className = "neutral-reveal";
+          neutral.textContent = "✧";
+          neutral.setAttribute("aria-label", "Raundi përfundoi");
+          scene.appendChild(neutral);
         }
         revealTimer = setTimeout(() => { revealTimer = null; clearRoundFocus(); window.AurexCinematicEngine?.setMode("DEFAULT_VIEW"); }, 4000);
         status("TË DY ZGJODHËN · " + message.spinnerChoice + " / " + message.targetChoice);
@@ -2162,4 +2170,10 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .scene:not(.spin3d-ready)>.table{opacity:1!important;pointer-events:auto!important}
 .scene:not(.spin3d-ready)>.bottle-wrap{opacity:1!important;pointer-events:auto!important}
 .scene:not(.spin3d-ready)>.center-mark{opacity:1!important}
+</style>
+
+<style id="aurex-result-polish">
+.neutral-reveal{position:absolute;z-index:34;left:50%;top:50%;transform:translate(-50%,-50%);color:#dce7f2;font-size:36px;font-weight:300;text-shadow:0 0 12px #b8c9dc99;pointer-events:none;animation:aurex-neutral-reveal 1.8s ease-out forwards}
+@keyframes aurex-neutral-reveal{0%{opacity:0;transform:translate(-50%,-42%) scale(.72)}24%{opacity:1}100%{opacity:0;transform:translate(-50%,-66%) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.neutral-reveal{animation:none;opacity:.75}}
 </style>
