@@ -600,6 +600,119 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 .s1{top:13%!important}.s2,.s6{top:35%!important}.s3,.s5{top:68%!important}.s4{top:85%!important;bottom:auto!important}
 }
 </style>
+
+<style id="aurex-ui-final-polish-v2">
+/* Compact single-row navigation; preserve existing controls and event handlers. */
+.topbar{
+  gap:clamp(3px,.8vw,7px)!important;
+  padding-left:clamp(4px,1.2vw,10px)!important;
+  padding-right:clamp(4px,1.2vw,10px)!important;
+}
+.topbar-left{flex:0 0 auto!important}
+.topbar-left .profile-trigger{flex-shrink:0!important}
+.topbar-actions{
+  flex:1 1 0!important;
+  min-width:0!important;
+  gap:clamp(2px,.65vw,6px)!important;
+  flex-wrap:nowrap!important;
+}
+.topbar-actions>.aurex-social-trigger{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  padding-left:clamp(4px,1vw,8px)!important;
+  padding-right:clamp(4px,1vw,8px)!important;
+  white-space:nowrap!important;
+}
+#room-mode-control{flex:0 1 112px!important;min-width:0!important;max-width:112px!important}
+#room-mode-control select{
+  min-width:0!important;
+  padding-left:3px!important;
+  padding-right:3px!important;
+  overflow:hidden;
+  text-overflow:clip;
+}
+#room-indicator{
+  flex:0 1 auto!important;
+  min-width:42px!important;
+  padding-left:5px!important;
+  padding-right:5px!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums;
+}
+#table-menu-trigger{flex:0 0 34px!important;width:34px!important;min-width:34px!important}
+@media(max-width:600px){
+  .topbar{min-height:42px!important;padding-top:calc(env(safe-area-inset-top,0px) + 3px)!important;padding-bottom:3px!important}
+  .topbar-left .profile-trigger{width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important}
+  .topbar-actions{gap:3px!important}
+  .topbar-actions>.aurex-social-trigger{height:34px!important;min-height:34px!important;padding-left:5px!important;padding-right:5px!important;font-size:8px!important}
+  #room-mode-control{flex-basis:104px!important;max-width:104px!important}
+  #room-mode-control select{height:34px!important;min-height:34px!important;font-size:8px!important}
+  #room-indicator{height:34px!important;min-height:34px!important;min-width:42px!important;font-size:8px!important}
+  #table-menu-trigger{height:34px!important;width:34px!important;min-width:34px!important;flex-basis:34px!important}
+}
+@media(max-width:370px){
+  .topbar{gap:2px!important;padding-left:3px!important;padding-right:3px!important}
+  .topbar-left .profile-trigger{width:31px!important;height:31px!important;min-width:31px!important;flex-basis:31px!important}
+  .topbar-actions{gap:2px!important}
+  .topbar-actions>.aurex-social-trigger{height:31px!important;min-height:31px!important;padding-left:3px!important;padding-right:3px!important;font-size:7px!important}
+  #room-mode-control{flex-basis:88px!important;max-width:88px!important}
+  #room-mode-control select{height:31px!important;min-height:31px!important;font-size:7px!important}
+  #room-indicator{height:31px!important;min-height:31px!important;min-width:38px!important;padding-left:3px!important;padding-right:3px!important;font-size:7px!important}
+  #table-menu-trigger{height:31px!important;width:31px!important;min-width:31px!important;flex-basis:31px!important}
+}
+/* Keep all six seats in their existing positions with matching avatar dimensions. */
+.seat .name,.seat .level-badge{align-self:center;text-align:center}
+.seat .level-badge{margin:0;line-height:1.15}
+.seat.open-seat .avatar{
+  width:clamp(48px,7.5vw,68px)!important;
+  height:clamp(48px,7.5vw,68px)!important;
+  min-width:clamp(48px,7.5vw,68px)!important;
+  min-height:clamp(48px,7.5vw,68px)!important;
+  max-width:clamp(48px,7.5vw,68px)!important;
+  max-height:clamp(48px,7.5vw,68px)!important;
+  flex-basis:clamp(48px,7.5vw,68px)!important;
+}
+@media(max-width:600px){
+  .seat.open-seat .avatar{
+    width:clamp(44px,12vw,56px)!important;
+    height:clamp(44px,12vw,56px)!important;
+    min-width:clamp(44px,12vw,56px)!important;
+    min-height:clamp(44px,12vw,56px)!important;
+    max-width:clamp(44px,12vw,56px)!important;
+    max-height:clamp(44px,12vw,56px)!important;
+    flex-basis:clamp(44px,12vw,56px)!important;
+  }
+}
+@media(max-width:370px){
+  .seat.open-seat .avatar{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
+}
+/* Refine the existing bottle image and table finish without touching spin transforms. */
+.bottle-wrap .bottle{
+  image-rendering:auto;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  filter:saturate(1.08) contrast(1.045) brightness(1.035) drop-shadow(0 2px 4px #d5f4dc30);
+}
+.table{filter:drop-shadow(0 1px 2px #d7b46a20)}
+.table:before{border-color:#e8ce8c;box-shadow:inset 0 0 42px #001b1670,0 0 10px #f4d58b2b}
+.table:after{background:
+  radial-gradient(ellipse at 50% 15%,#ffffff12,transparent 42%),
+  radial-gradient(ellipse at 50% 88%,#0004,transparent 56%),
+  repeating-linear-gradient(112deg,transparent 0 24px,#ffffff06 25px 26px)}
+/* Chat controls stay flexible when the mobile keyboard is open. */
+.chat-composer{min-width:0;width:100%;gap:clamp(5px,1.5vw,8px)}
+#room-chat-input{min-width:0;max-width:100%;flex:1 1 0}
+#room-chat-send{flex:0 0 auto;white-space:nowrap}
+.reaction-toolbar{display:flex;align-items:center;justify-content:space-between;gap:clamp(4px,1.4vw,8px)}
+.reaction-toolbar button{flex:0 1 36px;min-width:0}
+@media(max-width:600px){
+  .room-chat{padding-left:8px;padding-right:8px}
+  .chat-messages{min-width:0}
+  #room-chat-input{padding-left:9px;padding-right:9px}
+}
+</style>
+
 </head>
 <body><div id="intro-screen" role="status" aria-label="Duke hapur Spin the Bottle"><div class="intro-emblem">A</div><div class="intro-brand">AUREX STUDIO</div><div class="intro-game">SPIN THE BOTTLE</div><div class="intro-loading"><div class="intro-loading-label">LOADING GAME</div><div class="intro-progress"><span></span></div><div class="intro-caption">A PREMIUM 3D EXPERIENCE</div></div></div>
 <div id="guest-screen" role="dialog" aria-modal="true" aria-labelledby="guest-title"><div class="guest-card"><div class="guest-mark">A</div><div class="guest-title" id="guest-title">JOIN THE TABLE</div><div class="guest-subtitle">Enter the game instantly with your personal guest identity.</div><button id="guest-join" type="button">CONTINUE AS GUEST</button><div class="guest-note">YOUR GUEST NAME IS SAVED ON THIS DEVICE</div></div></div>
@@ -624,7 +737,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   </div>
 </div>
 <main class="stage">
-<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button></div><div class="topbar-actions"><div id="room-mode-control" class="room-mode-control" hidden><select id="room-game-mode" aria-label="Game mode"><option value="CLASSIC">CLASSIC MODE</option><option value="TRUTH_OR_DARE">TRUTH OR DARE</option></select></div><div id="room-indicator" class="pill room-indicator">ROOM · 6 PLAYERS · 0/6</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
+<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button></div><div class="topbar-actions"><div id="room-mode-control" class="room-mode-control" hidden><select id="room-game-mode" aria-label="Game mode"><option value="CLASSIC">CLASSIC MODE</option><option value="TRUTH_OR_DARE">TRUTH OR DARE</option></select></div><div id="room-indicator" class="pill room-indicator">ROOM 0/6</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
 <section class="scene" aria-label="Pamje paraprake e tavolinës rrethore 3D">
 <div class="halo"></div><div class="table-shadow"></div>
 <div class="table"><div class="center-mark" aria-hidden="true"><svg class="table-emblem" viewBox="0 0 1000 620" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -1003,7 +1116,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         chips.textContent = item?.status === "reserved" ? "RESERVED" : "";
       }
     });
-    if (roomPill) roomPill.textContent = "ROOM · 6 PLAYERS · " + (room.players?.length || 0) + "/6";
+    if (roomPill) roomPill.textContent = "ROOM " + (room.players?.length || 0) + "/6";
     seats.forEach((seat, index) => {
       const item = seatData.find(entry => entry.seatIndex === index);
       const isOpen = !item?.player && item?.status === "empty";
