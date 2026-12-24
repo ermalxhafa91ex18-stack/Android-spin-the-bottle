@@ -2333,17 +2333,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .s5{bottom:28%!important;left:10%!important}
 .s6{top:34%!important;left:7%!important}
 
-/* Slightly larger player avatars */
-.seat .avatar{width:clamp(94px,9.5vw,112px)!important;height:clamp(94px,9.5vw,112px)!important;font-size:clamp(41px,4.7vw,53px)!important}
-.seat.open-seat .avatar{width:56px!important;height:56px!important;font-size:15px!important}
-
-/* Keep the active-turn progress ring inside the avatar frame */
-.seat.turn .avatar::after,
-.seat.voting .avatar::after{
-  inset:4px!important;
-  padding:4px!important;
-  border-radius:10px!important;
-}
+/* Avatar sizing is controlled by the single final avatar rule below. */
 @media(max-width:650px){
   .s1{top:29%!important}
   .s2{top:34%!important;right:7%!important}
@@ -2366,64 +2356,69 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 
 
 <style id="aurex-avatar-progress-fix">
-/* Larger player avatars; keep empty seats compact */
+/* Single authoritative sizing rule for occupied player seats */
+.seat{overflow:visible}
 .seat .avatar{
-  width:108px!important;
-  height:108px!important;
-  font-size:49px!important;
+  width:120px!important;
+  height:120px!important;
+  min-width:120px!important;
+  min-height:120px!important;
+  font-size:54px!important;
   overflow:visible!important;
+  flex:0 0 120px!important;
 }
 .seat.open-seat .avatar{
-  width:56px!important;
-  height:56px!important;
-  font-size:15px!important;
+  width:56px!important;height:56px!important;
+  min-width:56px!important;min-height:56px!important;
+  flex:0 0 56px!important;font-size:15px!important;
 }
 .seat.round-focus .avatar{
-  width:100px!important;
-  height:100px!important;
-  font-size:45px!important;
+  width:112px!important;height:112px!important;
+  min-width:112px!important;min-height:112px!important;
+  flex-basis:112px!important;font-size:50px!important;
 }
-/* Full, visible progress ring positioned just inside the avatar frame */
+/* Keep the progress arc fully visible outside the enlarged frame */
 .seat.turn .avatar::after,
 .seat.voting .avatar::after{
-  inset:2px!important;
+  inset:-8px!important;
   padding:5px!important;
-  border-radius:12px!important;
+  border-radius:22px!important;
   box-sizing:border-box!important;
   z-index:3!important;
 }
 @media(max-width:650px){
+  .seat{width:120px!important}
   .seat .avatar{
-    width:96px!important;
-    height:96px!important;
-    font-size:44px!important;
+    width:108px!important;height:108px!important;
+    min-width:108px!important;min-height:108px!important;
+    flex:0 0 108px!important;font-size:48px!important;
   }
   .seat.open-seat .avatar{
-    width:54px!important;
-    height:54px!important;
-    font-size:14px!important;
+    width:54px!important;height:54px!important;
+    min-width:54px!important;min-height:54px!important;
+    flex-basis:54px!important;font-size:14px!important;
   }
   .seat.round-focus .avatar{
-    width:90px!important;
-    height:90px!important;
-    font-size:40px!important;
+    width:100px!important;height:100px!important;
+    min-width:100px!important;min-height:100px!important;
+    flex-basis:100px!important;font-size:44px!important;
   }
 }
 @media(max-width:380px),(max-height:620px){
   .seat .avatar{
-    width:92px!important;
-    height:92px!important;
-    font-size:42px!important;
+    width:98px!important;height:98px!important;
+    min-width:98px!important;min-height:98px!important;
+    flex:0 0 98px!important;font-size:44px!important;
   }
   .seat.open-seat .avatar{
-    width:52px!important;
-    height:52px!important;
-    font-size:14px!important;
+    width:52px!important;height:52px!important;
+    min-width:52px!important;min-height:52px!important;
+    flex-basis:52px!important;font-size:14px!important;
   }
   .seat.round-focus .avatar{
-    width:86px!important;
-    height:86px!important;
-    font-size:38px!important;
+    width:92px!important;height:92px!important;
+    min-width:92px!important;min-height:92px!important;
+    flex-basis:92px!important;font-size:41px!important;
   }
 }
 </style>
