@@ -1141,7 +1141,6 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const audioToggle = document.getElementById("audio-toggle");
   const audioVolume = document.getElementById("audio-volume");
   let audioEnabled = false;
-  try { audioEnabled = localStorage.getItem("aurex_audio_enabled_v1") === "true"; } catch (_) {}
   if (audioToggle) { audioToggle.textContent = audioEnabled ? "SOUND: ON" : "SOUND: OFF"; audioToggle.setAttribute("aria-pressed", String(audioEnabled)); }
   audioToggle?.addEventListener("click", () => {
     audioEnabled = !audioEnabled;
@@ -1953,13 +1952,13 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const resize=()=>{
       const w=Math.max(1,sceneRoot.clientWidth),h=Math.max(1,sceneRoot.clientHeight);
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-      const narrow=w<650;camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);cameraTarget=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:cameraModes.DEFAULT_VIEW;camera.lookAt(0,.12,0);
+      const narrow=w<650;camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);camera.lookAt(0,.12,0);window.AurexCinematicEngine?.resize?.(narrow);
     };
     if("ResizeObserver"in window)new ResizeObserver(resize).observe(sceneRoot);else window.addEventListener("resize",resize);
     resize();
     const prefersReducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const cameraModes={
-      DEFAULT_VIEW:{x:0,y:9.2,z:13.4,lookY:.12},
+      DEFAULT_VIEW:sceneRoot.clientWidth<650?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12},
       SPIN_VIEW:{x:0,y:8.75,z:13.1,lookY:.2},
       SELECTION_VIEW:{x:0,y:9.0,z:13.7,lookY:.16},
       KISS_RESULT:{x:0,y:8.95,z:13.8,lookY:.18},
@@ -1983,6 +1982,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     let audioContext=null,audioEnabled=false,masterVolume=.35;
     const clamp01=value=>Math.max(0,Math.min(1,value));
     const cinematicEngine={
+      resize(narrow){cameraModes.DEFAULT_VIEW=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12};if(currentMode==="NORMAL")cameraTarget=cameraModes.DEFAULT_VIEW;},
       setMode(mode,playerIds=[]){
         const next=String(mode||"DEFAULT_VIEW").toUpperCase();
         const lightKey=({DEFAULT_VIEW:"NORMAL",SPIN_VIEW:"SPINNING",SELECTION_VIEW:"SELECTED"})[next]||next;
@@ -2045,6 +2045,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     let savedTheme="royal-emerald",savedVolume=35;
     try{savedTheme=localStorage.getItem("aurex_table_theme_v1")||savedTheme;}catch(_){}
     cinematicEngine.setTheme(savedTheme);
+    document.querySelectorAll(".theme-option").forEach(button=>button.classList.toggle("active",button.dataset.theme===savedTheme));
     const volumeControl=document.getElementById("audio-volume");
     if(volumeControl)savedVolume=Number(volumeControl.value)||35;
     cinematicEngine.setVolume(savedVolume/100);
