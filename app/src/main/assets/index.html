@@ -2364,5 +2364,69 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 }
 </style>
 
+
+<style id="aurex-avatar-progress-fix">
+/* Larger player avatars; keep empty seats compact */
+.seat .avatar{
+  width:108px!important;
+  height:108px!important;
+  font-size:49px!important;
+  overflow:visible!important;
+}
+.seat.open-seat .avatar{
+  width:56px!important;
+  height:56px!important;
+  font-size:15px!important;
+}
+.seat.round-focus .avatar{
+  width:100px!important;
+  height:100px!important;
+  font-size:45px!important;
+}
+/* Full, visible progress ring positioned just inside the avatar frame */
+.seat.turn .avatar::after,
+.seat.voting .avatar::after{
+  inset:2px!important;
+  padding:5px!important;
+  border-radius:12px!important;
+  box-sizing:border-box!important;
+  z-index:3!important;
+}
+@media(max-width:650px){
+  .seat .avatar{
+    width:96px!important;
+    height:96px!important;
+    font-size:44px!important;
+  }
+  .seat.open-seat .avatar{
+    width:54px!important;
+    height:54px!important;
+    font-size:14px!important;
+  }
+  .seat.round-focus .avatar{
+    width:90px!important;
+    height:90px!important;
+    font-size:40px!important;
+  }
+}
+@media(max-width:380px),(max-height:620px){
+  .seat .avatar{
+    width:92px!important;
+    height:92px!important;
+    font-size:42px!important;
+  }
+  .seat.open-seat .avatar{
+    width:52px!important;
+    height:52px!important;
+    font-size:14px!important;
+  }
+  .seat.round-focus .avatar{
+    width:86px!important;
+    height:86px!important;
+    font-size:38px!important;
+  }
+}
+</style>
+
 <script src="social-world.js"></script>
 </body></html>
