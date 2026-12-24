@@ -1026,7 +1026,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         const item=document.createElement("div");
         item.className="truth-dare-history-item";
         const heading=document.createElement("strong");
-        heading.textContent=(entry.playerName||"PLAYER")+" · "+entry.mode+" · "+(entry.result==="COMPLETED"?"COMPLETE":"SKIPPED");
+        heading.textContent=(entry.playerName||"PLAYER")+" · "+entry.mode+" · "+(entry.result==="COMPLETED"?"COMPLETE":entry.result==="SKIPPED"?"SKIPPED":"INTERRUPTED");
         const prompt=document.createElement("p");prompt.textContent=entry.prompt||"";
         item.append(heading,prompt);truthDareHistoryList.appendChild(item);
       });
