@@ -4,8 +4,10 @@ const TOKEN_KEY="aurex_spin_guest_token_v1";
 const css="#sw-public-rooms{margin:12px 0 18px;padding:12px;border:1px solid #2c806a66;border-radius:14px;background:#0a1b25}.sw-room-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18}.sw-room-card-main{flex:1;min-width:0}.sw-room-card-title{font-size:12px;font-weight:900;color:#f4e5c2}.sw-room-card-meta{font-size:10px;color:#aebbc9;margin-top:4px}.sw-room-join{padding:9px 11px;border:1px solid #d7b46a88;border-radius:9px;background:#153a32;color:#f4e5c2;font-size:10px;font-weight:900}.sw-room-join:disabled{opacity:.45}#aurex-social{display:none;position:fixed;inset:0;z-index:1200;align-items:center;justify-content:center;padding:12px;background:#030811ed}#aurex-social.open{display:flex}.aurex-social-card{width:min(100%,560px);max-height:100%;overflow:auto;padding:16px;border:1px solid #d7b46a88;border-radius:20px;background:linear-gradient(155deg,#172b3e,#081321);color:#f4ead1;box-shadow:0 24px 80px #000d}.aurex-social-head,.aurex-social-row,.aurex-social-actions{display:flex;align-items:center;gap:9px}.aurex-social-head{justify-content:space-between}.aurex-social-title{color:#f4d998;font:900 22px Georgia,serif;margin:5px 0 14px}.aurex-social-kicker,.aurex-social-meta{font-size:10px;color:#aebbc9}.aurex-social-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px;scrollbar-width:thin}.aurex-social-tabs button,.aurex-social-action{padding:9px;border:1px solid #d7b46a66;border-radius:9px;background:#ffffff09;color:#f4e5c2;font-size:10px;font-weight:900;white-space:nowrap}.aurex-social-tabs button[aria-selected=true]{background:#d7b46a25;color:#ffe5a0}.aurex-social-row{padding:10px 0;border-bottom:1px solid #ffffff19}.aurex-social-main{flex:1;min-width:0}.aurex-social-name{font-size:13px;font-weight:900;overflow-wrap:anywhere}.aurex-social-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid #d7b46a;border-radius:50%;background:#12352f;overflow:hidden}.aurex-social-avatar img{width:100%;height:100%;object-fit:cover}.aurex-social-input,.aurex-social-select,.aurex-social-textarea{width:100%;margin:5px 0 10px;padding:11px;border:1px solid #ffffff30;border-radius:9px;background:#07111f;color:white;font:12px system-ui}.aurex-social-label{display:block;margin-top:9px;font-size:10px;color:#c4b38f;font-weight:800}.aurex-social-primary{width:100%;min-height:43px;border:1px solid #f3d99b;border-radius:10px;background:linear-gradient(135deg,#f2d58e,#b98238);color:#21170c;font-weight:1000}.aurex-social-empty,.aurex-social-status{padding:24px 8px;text-align:center;color:#9babc0;font-size:12px}#aurex-social-close{width:38px;height:38px;border:1px solid #ffffff35;border-radius:10px;background:#ffffff0b;color:white;font-size:20px}.aurex-social-trigger{height:40px;padding:0 12px;border:1px solid #d7b46a88;border-radius:10px;background:#102235;color:#f5dfa5;font-size:10px;font-weight:900}";
 const style=document.createElement("style");style.textContent=css+" .aurex-high-contrast .aurex-social-card{border-color:#fff;background:#000;color:#fff}.aurex-high-contrast .aurex-social-meta,.aurex-high-contrast .aurex-social-kicker{color:#fff}.aurex-reduced-motion *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}";document.head.appendChild(style);
 const overlay=document.createElement("section");overlay.id="aurex-social";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Aurex Social World");
-overlay.innerHTML='<div class="aurex-social-card"><div class="aurex-social-head"><div><div class="aurex-social-kicker">AUREX STUDIOS</div><h2 class="aurex-social-title">SOCIAL WORLD</h2></div><button id="aurex-social-close" type="button" aria-label="Mbyll">×</button></div><nav class="aurex-social-tabs"><button data-tab="profile" aria-selected="true">PROFILI</button><button data-tab="friends" aria-selected="false">MIQTË</button><button data-tab="requests" aria-selected="false">KËRKESAT</button><button data-tab="rooms" aria-selected="false">DHOMAT</button><button data-tab="notifications" aria-selected="false">NJOFTIMET</button><button data-tab="progress" aria-selected="false">PROGRESI</button><button data-tab="customize" aria-selected="false">PERSONALIZIM</button></nav><div id="aurex-social-content" aria-live="polite"></div></div>';
+overlay.innerHTML='<div class="aurex-social-card"><div class="aurex-social-head"><div><div class="aurex-social-kicker">AUREX STUDIOS</div><h2 class="aurex-social-title">SOCIAL WORLD</h2></div><button id="aurex-social-close" type="button" aria-label="Mbyll">×</button></div><nav class="aurex-social-tabs"><button data-tab="profile" aria-selected="true">PROFILI</button><button data-tab="friends" aria-selected="false">MIQTË</button><button data-tab="requests" aria-selected="false">KËRKESAT</button><button data-tab="rooms" aria-selected="false">DHOMAT</button><button data-tab="notifications" aria-selected="false">NJOFTIMET</button><button data-tab="progress" aria-selected="false">PROGRESI</button><button data-tab="customize" aria-selected="false">PERSONALIZIM</button></nav><div id="aurex-social-content" aria-live="polite"></div><div id="aurex-voice-status" class="aurex-social-status" role="status" hidden></div></div>';
 document.body.appendChild(overlay);
+const voiceAudio=document.createElement("audio");voiceAudio.autoplay=true;voiceAudio.playsInline=true;voiceAudio.hidden=true;document.body.appendChild(voiceAudio);
+const voiceStatusEl=overlay.querySelector("#aurex-voice-status");
 const contentEl=overlay.querySelector("#aurex-social-content");let tab="profile",unread=0,currentLanguage="sq";try{currentLanguage=localStorage.getItem("aurex_social_language_v1")||"sq"}catch(_){}
 const socialTranslations={
  en:{"PROFILI":"PROFILE","MIQTË":"FRIENDS","KËRKESAT":"REQUESTS","DHOMAT":"ROOMS","NJOFTIMET":"NOTIFICATIONS","PROGRESI":"PROGRESS","PERSONALIZIM":"CUSTOMIZE","EMRI":"NAME","BIOGRAFIA":"BIOGRAPHY","TITULLI":"TITLE","SFONDI":"BACKGROUND","GJUHA":"LANGUAGE","RUAJ PROFILIN":"SAVE PROFILE","Statistikat publike":"Public statistics","GJEJ LOJTARË":"FIND PLAYERS","HIQ":"REMOVE","BLLOKO":"BLOCK","SHTO":"ADD","PRANO":"ACCEPT","REFUZO":"DECLINE","LEXUAR":"READ","RIFRESKO DHOMAT":"REFRESH ROOMS","KRIJO DHOMË PRIVATE":"CREATE PRIVATE ROOM","KRIJO DHOMË DHE FTESË":"CREATE ROOM AND INVITE","KOPJO LINKUN":"COPY INVITE LINK","HYR NË DHOMË":"JOIN ROOM","STATISTIKAT E TUA":"YOUR STATISTICS","ARRITJET":"ACHIEVEMENTS","MISIONET E DITËS":"DAILY MISSIONS","MERR SHPËRBLIMIN DITOR · 25 XP":"CLAIM DAILY REWARD · 25 XP","RENDitJA JAVORE":"WEEKLY LEADERBOARD","CILËSIMET DHE AKSESUESHMËRIA":"SETTINGS & ACCESSIBILITY","KOLEKSIONI I PERSONALIZIMIT":"CUSTOMIZATION COLLECTION","EVENTET SEZONALE":"SEASONAL EVENTS","TURNE":"TOURNAMENTS","RAPORTO LOJTAR":"REPORT PLAYER","DËRGO RAPORTIMIN":"SUBMIT REPORT"},
@@ -26,13 +28,86 @@ const status=msg=>{contentEl.innerHTML='<div class="aurex-social-status">'+esc(m
 const avatar=p=>p.photo?'<span class="aurex-social-avatar"><img src="'+esc(p.photo)+'" alt=""></span>':'<span class="aurex-social-avatar">♙</span>';
 const row=(p,meta,buttons)=>'<article class="aurex-social-row">'+avatar(p)+'<div class="aurex-social-main"><div class="aurex-social-name">'+esc(p.name||"Lojtar")+'</div><div class="aurex-social-meta">'+esc(meta||"")+'</div></div><div class="aurex-social-actions">'+buttons+'</div></article>';
 const btn=(label,attr)=>'<button class="aurex-social-action" type="button" '+attr+'>'+esc(label)+'</button>';
+let voicePeer=null,voiceStream=null,voicePartnerId="",voicePartnerName="",voiceCallId="",incomingVoiceOffer=null,voicePollTimer=null;
+const voiceSetStatus=(message,actions="")=>{if(!voiceStatusEl)return;voiceStatusEl.hidden=false;voiceStatusEl.innerHTML=esc(message)+actions;};
+const sendVoiceSignal=(recipientId,roomId,signalType,payload={})=>api("POST","/api/social-world/voice/signals",{recipientId,roomId,signalType,payload});
+const makeVoicePeer=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error("Pajisja ose WebView nuk mbështet thirrjet zanore.");
+ voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+ const peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ voiceStream.getTracks().forEach(track=>peer.addTrack(track,voiceStream));
+ peer.ontrack=event=>{voiceAudio.srcObject=event.streams[0];voiceAudio.play().catch(()=>{});};
+ peer.onicecandidate=event=>{if(event.candidate&&voicePartnerId&&voiceCallId){try{sendVoiceSignal(voicePartnerId,voiceCallId,"ICE",event.candidate.toJSON())}catch(e){voiceSetStatus(e.message)}}};
+ peer.onconnectionstatechange=()=>{if(["failed","disconnected","closed"].includes(peer.connectionState)&&voicePeer===peer)voiceSetStatus("Lidhja zanore u ndërpre.")};
+ voicePeer=peer;return peer;
+};
+const endVoiceCall=(notify=true)=>{
+ const partner=voicePartnerId,call=voiceCallId;
+ if(notify&&partner&&call){try{sendVoiceSignal(partner,call,"HANGUP",{})}catch(_){}}
+ voicePeer?.close();voicePeer=null;
+ voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
+ voiceAudio.srcObject=null;voicePartnerId="";voicePartnerName="";voiceCallId="";incomingVoiceOffer=null;
+ voiceSetStatus("Thirrja zanore u mbyll.");
+};
+const acceptVoiceOffer=async()=>{
+ const offer=incomingVoiceOffer;if(!offer)return;
+ try{
+  voicePartnerId=offer.sender_id;voicePartnerName=offer.sender_name||"Mik";voiceCallId=offer.room_id;
+  const peer=await makeVoicePeer();
+  await peer.setRemoteDescription(new RTCSessionDescription(offer.payload));
+  const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+  sendVoiceSignal(voicePartnerId,voiceCallId,"ANSWER",peer.localDescription.toJSON());
+  incomingVoiceOffer=null;
+  voiceSetStatus("Thirrje zanore aktive me "+voicePartnerName+' <button id="sw-voice-end" class="aurex-social-action" type="button">MBYLL THIRRJEN</button>');
+  voiceStatusEl.querySelector("#sw-voice-end").onclick=()=>endVoiceCall(true);
+ }catch(e){endVoiceCall(false);voiceSetStatus("Thirrja dështoi: "+e.message)}
+};
+const startVoiceCall=async(friendId,friendName)=>{
+ try{
+  if(voicePeer)endVoiceCall(true);
+  voicePartnerId=friendId;voicePartnerName=friendName;voiceCallId="voice-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+  const peer=await makeVoicePeer();
+  const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+  sendVoiceSignal(voicePartnerId,voiceCallId,"OFFER",peer.localDescription.toJSON());
+  voiceSetStatus("Po thërret "+voicePartnerName+' <button id="sw-voice-end" class="aurex-social-action" type="button">ANULO</button>');
+  voiceStatusEl.querySelector("#sw-voice-end").onclick=()=>endVoiceCall(true);
+  startVoicePolling();
+ }catch(e){endVoiceCall(false);voiceSetStatus("Thirrja nuk u nis: "+e.message)}
+};
+const handleVoiceSignal=async signal=>{
+ if(signal.signal_type==="OFFER"){
+  if(voicePeer||incomingVoiceOffer){try{sendVoiceSignal(signal.sender_id,signal.room_id,"HANGUP",{})}catch(_){};return}
+  incomingVoiceOffer=signal;
+  const name=signal.sender_name||"Mik";
+  voiceSetStatus("Thirrje hyrëse nga "+name+' <button id="sw-voice-accept" class="aurex-social-action" type="button">PRANO</button><button id="sw-voice-decline" class="aurex-social-action" type="button">REFUZO</button>');
+  voiceStatusEl.querySelector("#sw-voice-accept").onclick=acceptVoiceOffer;
+  voiceStatusEl.querySelector("#sw-voice-decline").onclick=()=>{try{sendVoiceSignal(signal.sender_id,signal.room_id,"HANGUP",{})}catch(_){};incomingVoiceOffer=null;voiceSetStatus("Thirrja u refuzua.")};
+ }else if(signal.room_id===voiceCallId&&signal.signal_type==="ANSWER"&&voicePeer){
+  await voicePeer.setRemoteDescription(new RTCSessionDescription(signal.payload));
+  voiceSetStatus("Thirrje zanore aktive me "+voicePartnerName+' <button id="sw-voice-end" class="aurex-social-action" type="button">MBYLL THIRRJEN</button>');
+  voiceStatusEl.querySelector("#sw-voice-end").onclick=()=>endVoiceCall(true);
+ }else if(signal.room_id===voiceCallId&&signal.signal_type==="ICE"&&voicePeer){
+  try{await voicePeer.addIceCandidate(new RTCIceCandidate(signal.payload))}catch(_){}
+ }else if(signal.room_id===voiceCallId&&signal.signal_type==="HANGUP"){
+  endVoiceCall(false);
+ }
+};
+const pollVoiceSignals=async()=>{
+ if(!token())return;
+ try{const data=api("GET","/api/social-world/voice/signals");for(const signal of data.signals||[])await handleVoiceSignal(signal)}
+ catch(e){if(voicePeer)voiceSetStatus("Gabim në sinjalizimin zanor: "+e.message)}
+};
+const startVoicePolling=()=>{if(!voicePollTimer)voicePollTimer=setInterval(pollVoiceSignals,1500);};
+const stopVoicePolling=()=>{if(voicePollTimer&&!voicePeer&&!incomingVoiceOffer){clearInterval(voicePollTimer);voicePollTimer=null}};
+
 function profile(){const p=api("GET","/api/me/profile").profile;currentLanguage=["sq","en","it"].includes(p.preferredLanguage)?p.preferredLanguage:"sq";try{localStorage.setItem("aurex_social_language_v1",currentLanguage)}catch(_){}contentEl.innerHTML='<form id="aurex-profile-form"><label class="aurex-social-label">EMRI</label><input class="aurex-social-input" id="sw-name" maxlength="32" value="'+esc(p.name)+'" required><label class="aurex-social-label">BIOGRAFIA</label><textarea class="aurex-social-textarea" id="sw-bio" maxlength="280" rows="3">'+esc(p.biography||"")+'</textarea><label class="aurex-social-label">TITULLI</label><select class="aurex-social-select" id="sw-title">'+["NEWCOMER","SOCIAL PLAYER","ROYAL PLAYER","DIAMOND PLAYER","AUREX LEGEND"].map(x=>'<option '+(p.selectedTitle===x?"selected":"")+'>'+x+'</option>').join("")+'</select><label class="aurex-social-label">SFONDI</label><select class="aurex-social-select" id="sw-bg">'+["midnight","emerald","royal","ruby","diamond"].map(x=>'<option value="'+x+'" '+(p.profileBackground===x?"selected":"")+'>'+x.toUpperCase()+'</option>').join("")+'</select><label class="aurex-social-label">GJUHA</label><select class="aurex-social-select" id="sw-lang">'+[["sq","Shqip"],["en","English"],["it","Italiano"]].map(x=>'<option value="'+x[0]+'" '+(p.preferredLanguage===x[0]?"selected":"")+'>'+x[1]+'</option>').join("")+'</select><label class="aurex-social-label"><input id="sw-public" type="checkbox" '+(p.statsPublic?"checked":"")+'> Statistikat publike</label><p class="aurex-social-meta">Niveli '+Number(p.level||1)+' · '+Number(p.xp||0)+' XP</p><button class="aurex-social-primary" type="submit">RUAJ PROFILIN</button><div id="sw-status" class="aurex-social-meta" role="status"></div></form>';
 contentEl.querySelector("form").addEventListener("submit",e=>{e.preventDefault();try{api("PATCH","/api/me/profile",{name:contentEl.querySelector("#sw-name").value,biography:contentEl.querySelector("#sw-bio").value,selectedTitle:contentEl.querySelector("#sw-title").value,profileBackground:contentEl.querySelector("#sw-bg").value,preferredLanguage:contentEl.querySelector("#sw-lang").value,statsPublic:contentEl.querySelector("#sw-public").checked});currentLanguage=contentEl.querySelector("#sw-lang").value;try{localStorage.setItem("aurex_social_language_v1",currentLanguage)}catch(_){}translateSocialUI();contentEl.querySelector("#sw-status").textContent="Profili u ruajt."}catch(err){contentEl.querySelector("#sw-status").textContent=err.message}})}
-function friends(){const f=api("GET","/api/friends").friends;contentEl.innerHTML='<label class="aurex-social-label">GJEJ LOJTARË</label><input id="sw-search" class="aurex-social-input" maxlength="32" placeholder="Emri i lojtarit"><div id="sw-results"></div><div class="aurex-social-kicker">MIQTË · '+f.length+'</div><div id="sw-friends">'+(f.length?f.map(p=>row(p,p.presence==="online"?"ONLINE":"OFFLINE",btn("HIQ",'data-unfriend="'+esc(p.id)+'"')+btn("REP +",'data-rep="'+esc(p.id)+'"')+btn("BLLOKO",'data-block="'+esc(p.id)+'"'))).join(""):'<div class="aurex-social-empty">Ende nuk ke miq.</div>')+'</div>';
+function friends(){const f=api("GET","/api/friends").friends;contentEl.innerHTML='<label class="aurex-social-label">GJEJ LOJTARË</label><input id="sw-search" class="aurex-social-input" maxlength="32" placeholder="Emri i lojtarit"><div id="sw-results"></div><div class="aurex-social-kicker">MIQTË · '+f.length+'</div><div id="sw-friends">'+(f.length?f.map(p=>row(p,p.presence==="online"?"ONLINE":"OFFLINE",btn("HIQ",'data-unfriend="'+esc(p.id)+'"')+btn("REP +",'data-rep="'+esc(p.id)+'"')+btn("THIRR",'data-call="'+esc(p.id)+'" data-name="'+esc(p.name||"Mik")+'"')+btn("BLLOKO",'data-block="'+esc(p.id)+'"'))).join(""):'<div class="aurex-social-empty">Ende nuk ke miq.</div>')+'</div>';
 let timer;contentEl.querySelector("#sw-search").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>{const q=e.target.value.trim(),el=contentEl.querySelector("#sw-results");if(q.length<2){el.innerHTML="";return}try{const found=api("GET","/api/players/search?q="+encodeURIComponent(q)).players;el.innerHTML=found.map(p=>row(p,"LOJTAR",btn("SHTO",'data-add="'+esc(p.id)+'"'))).join("")||'<div class="aurex-social-empty">Nuk u gjet asnjë lojtar.</div>';el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{try{api("POST","/api/friend-requests",{playerId:b.dataset.add});b.textContent="U DËRGUA";b.disabled=true}catch(err){b.textContent=err.message}})}catch(err){el.textContent=err.message}},300)});
 contentEl.querySelectorAll("[data-unfriend]").forEach(b=>b.onclick=()=>{try{api("DELETE","/api/friends/"+encodeURIComponent(b.dataset.unfriend));friends()}catch(e){b.textContent=e.message}});
 contentEl.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>{try{api("POST","/api/blocks/"+encodeURIComponent(b.dataset.block));friends()}catch(e){b.textContent=e.message}});
 contentEl.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{try{api("POST","/api/social-world/reputation",{playerId:b.dataset.rep});b.textContent="REP +1";b.disabled=true}catch(e){b.textContent=e.message}});
+contentEl.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>startVoiceCall(b.dataset.call,b.dataset.name||"Mik"));
 }
 function requests(){const list=api("GET","/api/friend-requests").requests;contentEl.innerHTML=list.map(r=>row({name:r.sender_name,photo:r.sender_photo},"KËRKESË MIQËSIE",btn("PRANO",'data-accept="'+esc(r.id)+'"')+btn("REFUZO",'data-reject="'+esc(r.id)+'"'))).join("")||'<div class="aurex-social-empty">Nuk ke kërkesa të reja.</div>';contentEl.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>{try{api("POST","/api/friend-requests/"+b.dataset.accept+"/accept");requests()}catch(e){b.textContent=e.message}});contentEl.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>{try{api("POST","/api/friend-requests/"+b.dataset.reject+"/reject");requests()}catch(e){b.textContent=e.message}})}
 function notifications(){const data=api("GET","/api/notifications");unread=data.unread||0;const n=overlay.querySelector('[data-tab="notifications"]');n.textContent="NJOFTIMET"+(unread?" ("+unread+")":"");contentEl.innerHTML=data.notifications.map(x=>'<article class="aurex-social-row"><div class="aurex-social-main"><div class="aurex-social-name">'+esc(x.type==="FRIEND_REQUEST"?"Kërkesë miqësie":x.type)+'</div><div class="aurex-social-meta">'+esc((x.payload&&x.payload.playerName)||"AUREX SOCIAL WORLD")+'</div></div>'+(x.read_at?"":btn("LEXUAR",'data-read="'+esc(x.id)+'"'))+'</article>').join("")||'<div class="aurex-social-empty">Nuk ka njoftime.</div>';contentEl.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{try{api("POST","/api/notifications/"+b.dataset.read+"/read");notifications()}catch(e){b.textContent=e.message}})}
@@ -82,8 +157,8 @@ function customize(){
 
 const loaders={profile,friends,requests,rooms,notifications,progress,customize};
 function select(name){tab=name;overlay.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));try{loaders[name]();translateSocialUI()}catch(e){status(e.message)}}
-function open(){if(!token())status("Hyr në lojë për të hapur profilin social.");else select(tab);overlay.classList.add("open");overlay.querySelector("#aurex-social-close").focus()}
-function close(){overlay.classList.remove("open")}
+function open(){if(!token())status("Hyr në lojë për të hapur profilin social.");else{select(tab);startVoicePolling()}overlay.classList.add("open");overlay.querySelector("#aurex-social-close").focus()}
+function close(){overlay.classList.remove("open");stopVoicePolling()}
 overlay.querySelector("#aurex-social-close").onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};overlay.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>select(b.dataset.tab));document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 function addTrigger(parent){if(!parent)return;const b=document.createElement("button");b.className="aurex-social-trigger";b.type="button";b.textContent="SOCIAL";b.setAttribute("aria-label","Hap Aurex Social World");b.onclick=open;parent.appendChild(b)}
 addTrigger(document.querySelector(".lobby-top"));const actions=document.querySelector(".topbar-actions");if(actions){const b=document.createElement("button");b.className="aurex-social-trigger";b.type="button";b.textContent="SOCIAL";b.onclick=open;actions.insertBefore(b,actions.firstChild)}
