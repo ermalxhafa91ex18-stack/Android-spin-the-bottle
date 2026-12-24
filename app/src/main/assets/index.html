@@ -1378,6 +1378,17 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       case "gift-removed":
         renderGiftEffects();
         break;
+      case "room-kicked":
+      case "room-closed":
+        window.AndroidGameBridge?.closeGameSocket?.();
+        isConnected = false;
+        room = null;
+        myPlayerId = "";
+        if (activeGuest) activeGuest.roomId = "";
+        if (leaveTableAction) leaveTableAction.disabled = false;
+        showLobby();
+        status(message.type === "room-kicked" ? "PRONARI TË LARGOI NGA DHOMA" : "DHOMA U MBYLL NGA PRONARI");
+        break;
       case "left":
         leavingTable = false;
         isConnected = false;
