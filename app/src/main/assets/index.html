@@ -1741,7 +1741,11 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       status("PRITET LIDHJA ME SERVERIN");
       return;
     }
-    if (room.turnPlayerId !== myPlayerId || (room.phase !== "waiting" && room.phase !== "completed")) {
+    if (room.phase !== "waiting") {
+      status("PRIT PËRFUNDIMIN E RAUNDIT AKTUAL");
+      return;
+    }
+    if (room.turnPlayerId !== myPlayerId) {
       status("NUK ËSHTË RADHA JOTE · PRIT LOJTARIN AKTUAL");
       return;
     }
