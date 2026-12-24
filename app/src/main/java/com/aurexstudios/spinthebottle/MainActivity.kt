@@ -247,6 +247,42 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun socialApi(method: String, path: String, body: String, guestToken: String): String {
+            var connection: HttpURLConnection? = null
+            return try {
+                val verb = method.uppercase()
+                if (verb !in setOf("GET", "POST", "PATCH", "DELETE")) throw IllegalArgumentException("Social API method not allowed.")
+                if (!path.startsWith("/api/") || path.contains("..") || path.contains("\\u0000")) throw IllegalArgumentException("Social API path is invalid.")
+                if (guestToken.isBlank() || guestToken.length > 256) throw IllegalArgumentException("Session token is invalid.")
+                val websocketUrl = BuildConfig.GAME_SERVER_URL.trim()
+                if (!websocketUrl.startsWith("wss://") && !websocketUrl.startsWith("ws://")) throw IllegalStateException("GAME_SERVER_URL nuk është konfiguruar.")
+                val httpBase = websocketUrl.replaceFirst(Regex("^wss://"), "https://").replaceFirst(Regex("^ws://"), "http://").removeSuffix("/ws").trimEnd('/')
+                connection = (URL(httpBase + path).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                    requestMethod = verb
+                    setRequestProperty("Origin", BuildConfig.GAME_SERVER_ORIGIN)
+                    setRequestProperty("Authorization", "Bearer $guestToken")
+                    setRequestProperty("Accept", "application/json")
+                    if (verb == "POST" || verb == "PATCH") {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
+                }
+                if (verb == "POST" || verb == "PATCH") {
+                    connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body.take(16000)) }
+                }
+                val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
+                stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: JSONObject().put("error", "Serveri nuk ktheu përgjigje.").toString()
+            } catch (error: Exception) {
+                JSONObject().put("error", error.message ?: "Social API request failed.").toString()
+            } finally {
+                connection?.disconnect()
+            }
+        }
+
+        @JavascriptInterface
         fun createGuestSession(playerName: String, guestToken: String, deviceId: String): String {
             var connection: HttpURLConnection? = null
             return try {
