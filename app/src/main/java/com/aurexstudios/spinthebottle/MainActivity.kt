@@ -189,7 +189,7 @@ class MainActivity : Activity() {
                             .put("guestToken", guestToken)
                         if (isSupportedPlayerPhoto(photo)) join.put("photo", photo)
                         if (invitationToken.length in 32..128) join.put("invitationToken", invitationToken)
-                        if (gameMode in setOf("TRUTH", "DARE", "MYSTERY", "SPECIAL_SPIN", "SURPRISE")) join.put("gameMode", gameMode)
+                        if (gameMode in setOf("TRUTH_OR_DARE", "TRUTH", "DARE", "MYSTERY", "SPECIAL_SPIN", "SURPRISE")) join.put("gameMode", gameMode)
                         val requestedRoomId = roomId.trim()
                         if (requestedRoomId.isNotEmpty()) {
                             try {
