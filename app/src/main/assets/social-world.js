@@ -47,7 +47,7 @@ const endVoiceCall=(notify=true)=>{
  voicePeer?.close();voicePeer=null;
  voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
  voiceAudio.srcObject=null;voicePartnerId="";voicePartnerName="";voiceCallId="";incomingVoiceOffer=null;
- voiceSetStatus("Thirrja zanore u mbyll.");
+ voiceSetStatus("Thirrja zanore u mbyll.");if(!overlay.classList.contains("open"))stopVoicePolling();
 };
 const acceptVoiceOffer=async()=>{
  const offer=incomingVoiceOffer;if(!offer)return;
@@ -77,7 +77,7 @@ const startVoiceCall=async(friendId,friendName)=>{
 const handleVoiceSignal=async signal=>{
  if(signal.signal_type==="OFFER"){
   if(voicePeer||incomingVoiceOffer){try{sendVoiceSignal(signal.sender_id,signal.room_id,"HANGUP",{})}catch(_){};return}
-  incomingVoiceOffer=signal;
+  incomingVoiceOffer=signal;overlay.classList.add("open");
   const name=signal.sender_name||"Mik";
   voiceSetStatus("Thirrje hyrëse nga "+name+' <button id="sw-voice-accept" class="aurex-social-action" type="button">PRANO</button><button id="sw-voice-decline" class="aurex-social-action" type="button">REFUZO</button>');
   voiceStatusEl.querySelector("#sw-voice-accept").onclick=acceptVoiceOffer;
