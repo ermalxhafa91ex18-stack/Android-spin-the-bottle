@@ -245,6 +245,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 .table-card-count small{font-size:9px;color:#a9bcb6;font-weight:800}
 .table-card-join{align-self:stretch;min-width:104px;border:1px solid #f3d99b;border-radius:11px;padding:0 13px;background:linear-gradient(180deg,#f4d991,#b58a3f);color:#1a1b17;font-size:10px;font-weight:1000;letter-spacing:.1em;cursor:pointer}
 .table-card-join:disabled{background:#34413d;border-color:#5b6a63;color:#9eaaa4;cursor:not-allowed}
+.special-mode-card{border:1px solid #e4c77b;border-radius:17px;padding:14px;background:linear-gradient(125deg,#1b443b,#102b2d 58%,#172538);box-shadow:0 10px 28px #0008,inset 0 1px #fff2}
+.special-mode-heading{font-size:13px;font-weight:1000;letter-spacing:.15em;color:#f4d998}
+.special-mode-description{margin-top:6px;color:#a9c5bb;font-size:9px;font-weight:800;letter-spacing:.09em;line-height:1.5}
+.special-mode-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:12px}
+.special-mode-select{min-width:0;min-height:44px;padding:0 11px;border:1px solid #d7b46a88;border-radius:10px;background:#081321;color:#fff;font-size:11px;font-weight:900}
+.special-mode-join{min-width:132px;min-height:44px}
+@media(max-width:420px){.special-mode-controls{grid-template-columns:1fr}.special-mode-join{min-height:42px}}
 .lobby-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px 2px;border-top:1px solid #ffffff18}
 .lobby-message{font-size:9px;line-height:1.4;color:#b7c8c1;letter-spacing:.1em;font-weight:900}
 .lobby-refresh{border:1px solid #d7b46a88;border-radius:10px;padding:9px 12px;background:#d7b46a18;color:#f3d99b;font-size:10px;font-weight:900;letter-spacing:.1em}
@@ -521,6 +528,115 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 
 </style>
 
+
+<style id="aurex-uiux-refinement">
+:root{--aurex-gold:#d7b46a;--aurex-gold-hi:#f3d99b;--aurex-navy:#081321}
+.topbar{z-index:40;display:flex;align-items:center;gap:clamp(10px,2vw,22px);padding:calc(env(safe-area-inset-top,0px) + 8px) clamp(12px,3vw,30px) 8px}
+.topbar-left{flex:1 1 auto;min-width:0;gap:9px}
+.topbar-left>div{min-width:0}
+.brand{font-size:clamp(11px,1.2vw,13px);letter-spacing:.15em;white-space:nowrap}
+.room{font-size:clamp(8px,.9vw,10px);letter-spacing:.09em;white-space:nowrap}
+.topbar-actions{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(5px,.8vw,9px);flex-wrap:nowrap}
+.topbar-actions>.pill{white-space:nowrap;border-color:#d7b46a70}
+.aurex-social-trigger{height:36px!important;min-height:36px;padding:0 11px!important;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;background:linear-gradient(145deg,#182b40,#0a1727)!important;color:var(--aurex-gold-hi)!important;font:900 9px Inter,system-ui,sans-serif!important;letter-spacing:.1em;white-space:nowrap;box-shadow:0 5px 14px #0007}
+.room-mode-control{min-width:0}
+.room-mode-control select{width:100%;max-width:160px;min-width:0;height:36px;min-height:36px;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;background:#101b2b;color:var(--aurex-gold-hi);font-size:9px;letter-spacing:.04em}
+#truth-dare-history-button{height:36px;min-height:36px}
+.topbar .table-menu-trigger{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--aurex-gold)!important;border-radius:10px!important;font-size:22px}
+.stage{padding:clamp(72px,9vh,94px) 0 calc(env(safe-area-inset-bottom,0px) + 126px);min-height:100dvh}
+.scene{width:min(100vw,1080px);height:calc(100dvh - 220px);min-height:280px;max-height:740px;margin-inline:auto;overflow:visible;isolation:isolate}
+.table{border-radius:50%;backface-visibility:hidden;filter:drop-shadow(0 16px 22px #0008)}
+.table-shadow{filter:blur(34px);opacity:.88}
+.bottle-wrap{left:50%;top:50%;filter:drop-shadow(0 12px 14px #00110fbb) drop-shadow(0 0 8px #9fe8d455)}
+.bottle{border-color:#e8fff5;box-shadow:inset 0 5px 9px #ffffffb8,inset 0 -8px 13px #002c25,0 7px 14px #001a17}
+.seat{width:clamp(66px,8vw,92px);gap:4px;align-items:center}
+.seat .avatar{width:clamp(48px,5.4vw,60px);height:clamp(48px,5.4vw,60px);border-radius:13px;border:2px solid var(--aurex-gold);box-shadow:0 0 0 3px #0b1525,0 7px 18px #000b,inset 0 1px 6px #ffffff55;overflow:hidden}
+.seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.seat .name{max-width:100%;font-size:clamp(8px,.95vw,11px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1,.s2,.s3,.s4,.s5,.s6{right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.s1{left:50%;top:12%}
+.s2{left:87%;top:34%}
+.s3{left:84%;top:70%}
+.s4{left:50%;top:88%}
+.s5{left:16%;top:70%}
+.s6{left:13%;top:34%}
+.seat.open-seat{width:clamp(66px,7.5vw,84px);min-height:60px;min-width:60px;padding:3px}
+.seat.open-seat .avatar{width:46px;height:46px;min-width:46px;border:1px solid var(--aurex-gold);border-radius:12px;background:linear-gradient(145deg,#1a2b3d,#07111e);font-size:12px!important;font-weight:900;letter-spacing:.04em;color:#f5dfa5;box-shadow:0 0 0 3px #d7b46a20,0 6px 16px #0009}
+.seat.open-seat:active .avatar{transform:scale(.96)}
+.seat.selected .avatar,.seat.turn .avatar,.seat.voting .avatar{border-color:#f7e2a8;box-shadow:0 0 0 3px #d7b46a66,0 0 18px #d7b46a66,0 7px 18px #000a}
+.room-chat{width:min(94vw,480px);height:116px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px + var(--aurex-keyboard-offset,0px));padding:8px 10px;gap:6px;border:1px solid #d7b46a88;border-radius:15px;background:linear-gradient(155deg,#13283bf0,#071321f7);box-shadow:0 12px 30px #000b;backdrop-filter:blur(16px)}
+.chat-panel-head{height:20px;flex:0 0 20px}
+.chat-messages{flex:1;min-height:0;max-height:none;gap:4px;padding:2px 5px}
+.chat-composer{flex:0 0 38px;gap:8px}
+#room-chat-input,#room-chat-send{height:38px;min-height:38px}
+#room-chat-input{min-width:0;font-size:12px}
+#room-chat-send{min-width:66px;border:1px solid var(--aurex-gold-hi);border-radius:10px}
+.reaction-toolbar{gap:5px}
+.reaction-toolbar button{min-width:30px;min-height:30px}
+.room-chat.collapsed{height:39px;padding:8px 10px}
+#spin3d-canvas{filter:drop-shadow(0 18px 24px #0009);image-rendering:auto}
+@media(max-width:700px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:calc(env(safe-area-inset-top,0px) + 5px) 12px 5px}
+ .topbar-left{width:100%;gap:8px}
+ .profile-trigger{width:36px;height:36px;flex-basis:36px}
+ .topbar-actions{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+ .aurex-social-trigger{height:35px!important;min-height:35px;padding:0 10px!important}
+ .room-mode-control{flex:1 1 116px;min-width:0}
+ .room-mode-control select{max-width:none;width:100%;height:35px;min-height:35px}
+ .topbar-actions>.pill{height:35px;min-height:35px;display:flex;align-items:center;padding:0 9px;font-size:8px}
+ .topbar .table-menu-trigger{width:35px;height:35px;flex-basis:35px}
+ .stage{padding:116px 0 calc(env(safe-area-inset-bottom,0px) + 132px);min-height:100dvh}
+ .scene{width:100vw;height:calc(100dvh - 248px);min-height:250px;max-height:660px}
+ .seat{width:72px;gap:3px}
+ .seat .avatar{width:52px;height:52px;border-radius:12px;font-size:24px}
+ .seat .name{max-width:72px;font-size:9px}
+ .s1{left:50%;top:12%}.s2{left:87%;top:34%}.s3{left:84%;top:70%}.s4{left:50%;top:88%}.s5{left:16%;top:70%}.s6{left:13%;top:34%}
+ .seat.open-seat{width:64px;min-width:60px;min-height:58px}
+ .seat.open-seat .avatar{width:44px;height:44px;min-width:44px;font-size:11px!important}
+ .bottle-wrap{top:50%;width:clamp(160px,48vw,200px)}
+ .room-chat{width:calc(100vw - 20px);height:116px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px + var(--aurex-keyboard-offset,0px));padding:7px 8px}
+ .chat-composer{flex-basis:38px}
+ #room-chat-input,#room-chat-send{height:38px;min-height:38px}
+ .chat-messages{max-height:none}
+}
+@media(max-width:370px){
+ .topbar{padding-left:9px;padding-right:9px}
+ .brand{font-size:10px;letter-spacing:.12em}
+ .room{font-size:8px;letter-spacing:.06em}
+ .topbar-actions{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-auto-rows:34px;align-items:center}
+ .topbar-actions>.aurex-social-trigger{grid-column:1;grid-row:1}
+ .topbar-actions>#room-mode-control{grid-column:2;grid-row:1}
+ .topbar-actions>#table-menu-trigger{grid-column:3;grid-row:1}
+ .topbar-actions>.pill:not(#truth-dare-history-button){grid-column:1/-1;grid-row:2;justify-self:center;height:28px;min-height:28px}
+ .topbar-actions>#truth-dare-history-button{grid-column:1/-1;grid-row:2;justify-self:end}
+ .stage{padding-top:124px;padding-bottom:122px}
+ .scene{height:calc(100dvh - 246px);min-height:220px}
+ .seat{width:64px}
+ .seat .avatar{width:46px;height:46px;font-size:21px}
+ .seat .name{max-width:64px;font-size:8px}
+ .s2{left:88%}.s6{left:12%}.s3{left:86%}.s5{left:14%}
+ .seat.open-seat{width:60px;min-width:56px}
+ .seat.open-seat .avatar{width:42px;height:42px;min-width:42px}
+ .room-chat{height:108px;width:calc(100vw - 16px)}
+ .chat-composer{flex-basis:36px}
+ #room-chat-input,#room-chat-send{height:36px;min-height:36px}
+}
+@media(max-height:620px){
+ .stage{padding-top:104px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}
+ .scene{height:calc(100dvh - 198px);min-height:180px}
+ .seat .avatar{width:44px;height:44px;font-size:20px}
+ .seat.open-seat .avatar{width:40px;height:40px;min-width:40px}
+ .room-chat{height:82px;bottom:calc(env(safe-area-inset-bottom,0px) + 5px + var(--aurex-keyboard-offset,0px));padding:5px 8px;gap:3px}
+ .chat-panel-head{height:17px;flex-basis:17px}
+ .chat-messages{max-height:30px}
+ .chat-composer{flex-basis:30px}
+ #room-chat-input,#room-chat-send{height:30px;min-height:30px}
+ .room-chat.collapsed{height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+ .table,.seat .avatar,.room-chat{scroll-behavior:auto;transition:none!important}
+}
+</style>
 </head>
 <body><div id="intro-screen" role="status" aria-label="Duke hapur Spin the Bottle"><div class="intro-emblem">A</div><div class="intro-brand">AUREX STUDIO</div><div class="intro-game">SPIN THE BOTTLE</div><div class="intro-loading"><div class="intro-loading-label">LOADING GAME</div><div class="intro-progress"><span></span></div><div class="intro-caption">A PREMIUM 3D EXPERIENCE</div></div></div>
 <div id="guest-screen" role="dialog" aria-modal="true" aria-labelledby="guest-title"><div class="guest-card"><div class="guest-mark">A</div><div class="guest-title" id="guest-title">JOIN THE TABLE</div><div class="guest-subtitle">Enter the game instantly with your personal guest identity.</div><button id="guest-join" type="button">CONTINUE AS GUEST</button><div class="guest-note">YOUR GUEST NAME IS SAVED ON THIS DEVICE</div></div></div>
@@ -545,7 +661,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   </div>
 </div>
 <main class="stage">
-<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button><div><div class="brand">AUREX STUDIOS</div><div class="room">SPIN THE BOTTLE · 3D TABLE</div></div></div><div class="topbar-actions"><div class="pill">ROOM  ·  6 PLAYERS</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
+<header class="topbar"><div class="topbar-left"><button id="profile-trigger" class="profile-trigger" type="button" aria-label="Hap profilin"><span id="profile-trigger-avatar">🙂</span></button><div><div class="brand">AUREX STUDIOS</div><div class="room">SPIN THE BOTTLE · 3D TABLE</div></div></div><div class="topbar-actions"><div id="room-mode-control" class="room-mode-control" hidden><select id="room-game-mode" aria-label="Game mode"><option value="CLASSIC">CLASSIC MODE</option><option value="TRUTH_OR_DARE">TRUTH OR DARE</option></select></div><button id="truth-dare-history-button" class="pill" type="button" hidden>HISTORY</button><div class="pill">ROOM  ·  6 PLAYERS</div><button id="table-menu-trigger" class="profile-trigger table-menu-trigger" type="button" aria-label="Hap menunë e tavolinës" aria-expanded="false">⋮</button></div></header>
 <section class="scene" aria-label="Pamje paraprake e tavolinës rrethore 3D">
 <div class="halo"></div><div class="table-shadow"></div>
 <div class="table"><div class="center-mark" aria-hidden="true"><svg class="table-emblem" viewBox="0 0 1000 620" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -598,6 +714,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 </main>
 <section id="full-profile" hidden role="dialog" aria-modal="true" aria-labelledby="full-profile-title"><div class="full-profile-card"><header class="full-profile-head"><div id="full-profile-title" class="full-profile-title">MY PROFILE</div><button id="profile-close" class="profile-close" type="button" aria-label="Mbyll profilin">×</button></header><div class="full-profile-main"><div class="full-profile-photo-column"><div id="full-profile-photo" class="full-profile-photo">🙂</div><button id="change-photo" class="profile-action" type="button">CHANGE PHOTO</button><button id="remove-photo" class="profile-action" type="button">REMOVE PHOTO</button><input id="profile-photo-input" type="file" accept="image/*" hidden></div><div class="full-profile-name-column"><div class="full-profile-label">PLAYER NAME</div><div class="full-profile-name-row"><div id="full-profile-name" class="full-profile-name">PLAYER</div><button id="edit-profile-name" class="profile-edit" type="button">EDIT</button></div></div></div><section class="avatar-frame-section"><div class="avatar-frame-heading">AVATAR FRAME</div><div class="avatar-frame-subtitle">Choose a metallic frame for your avatar</div><div class="avatar-frame-options"><button class="avatar-frame-option frame-choice-gold" type="button" data-frame="gold"><span class="frame-preview">C</span><strong>CLASSIC GOLD</strong><small>Champagne metal</small></button><button class="avatar-frame-option frame-choice-royal" type="button" data-frame="royal"><span class="frame-preview">R</span><strong>ROYAL GOLD</strong><small>Polished highlights</small></button><button class="avatar-frame-option frame-choice-diamond" type="button" data-frame="diamond"><span class="frame-preview">D</span><strong>DIAMOND</strong><small>Silver blue</small></button><button class="avatar-frame-option frame-choice-emerald" type="button" data-frame="emerald"><span class="frame-preview">E</span><strong>EMERALD</strong><small>Deep green metal</small></button><button class="avatar-frame-option frame-choice-black-diamond" type="button" data-frame="black-diamond"><span class="frame-preview">BD</span><strong>BLACK DIAMOND</strong><small>Dark metallic</small></button></div><button id="remove-avatar-frame" class="avatar-frame-remove" type="button">REMOVE FRAME</button></section><section class="avatar-frame-section"><div class="avatar-frame-heading">TABLE THEME</div><div class="avatar-frame-subtitle">Choose your table finish</div><div class="theme-options"><button class="theme-option active" type="button" data-theme="royal-emerald">ROYAL EMERALD</button><button class="theme-option" type="button" data-theme="black-diamond">BLACK DIAMOND</button><button class="theme-option" type="button" data-theme="ruby-red">RUBY RED</button><button class="theme-option" type="button" data-theme="midnight-blue">MIDNIGHT BLUE</button></div><div class="audio-settings"><button id="audio-toggle" type="button" aria-pressed="false">SOUND: OFF</button><label for="audio-volume">MASTER VOLUME</label><input id="audio-volume" type="range" min="0" max="100" value="35"></div><div class="graphics-settings"><div class="avatar-frame-heading">GRAPHICS QUALITY</div><div class="graphics-options"><button type="button" data-graphics="AUTO">AUTO</button><button type="button" data-graphics="HIGH">HIGH</button><button type="button" data-graphics="LOW">LOW</button></div></div></section><div class="full-profile-stats"><div class="full-profile-stat"><span>KISS RECEIVED</span><strong id="full-profile-kiss">0</strong></div><div class="full-profile-stat"><span>ACCOUNT</span><strong id="full-profile-account">GUEST</strong></div><div class="full-profile-stat"><span>PLAYER LEVEL</span><strong id="full-profile-xp">LEVEL 1 · 0 XP</strong></div></div><div class="full-profile-note">Your name and photo are saved to your guest account in the game database. You can remove the photo at any time.</div></div></section>
 <div id="table-menu" class="table-menu" hidden><button id="stand-up-action" type="button">↥ <span>Stand Up</span></button><button id="leave-table-action" class="leave-action" type="button">↪ <span>Leave Table</span></button></div>
+<div id="game-mode-challenge" class="game-mode-challenge" hidden role="dialog" aria-modal="true" aria-labelledby="game-mode-title"><div class="game-mode-card"><div id="game-mode-title" class="game-mode-title">AUREX CHALLENGE</div><div id="game-mode-target" class="game-mode-target"></div><p id="game-mode-prompt" class="game-mode-prompt"></p><div id="truth-dare-choice-area" class="truth-dare-choice-area" hidden><button id="truth-dare-truth" type="button">TRUTH</button><button id="truth-dare-dare" type="button">DARE</button></div><div id="game-mode-answer-area" class="game-mode-answer-area" hidden><input id="game-mode-answer" maxlength="300" placeholder="Shkruaj përgjigjen (opsionale)"><button id="game-mode-done" type="button">COMPLETE</button><button id="game-mode-pass" type="button">SKIP</button></div><button id="game-mode-close" class="game-mode-close" type="button" hidden>MBYLL</button></div></div>
+<div id="truth-dare-history" class="truth-dare-history" hidden role="dialog" aria-modal="true" aria-labelledby="truth-dare-history-title"><div class="truth-dare-history-card"><header><strong id="truth-dare-history-title">ROUND HISTORY</strong><button id="truth-dare-history-close" type="button" aria-label="Close history">×</button></header><div id="truth-dare-history-list"></div></div></div>
 <div id="profile-panel" class="profile-panel" hidden><div id="profile-avatar" class="profile-avatar">🙂</div><div id="profile-name" class="profile-name">PLAYER</div><div class="profile-kiss"><span>KISS</span><strong id="profile-kiss-count">0</strong></div></div>
 <div id="player-gift-profile" hidden role="dialog" aria-modal="true" aria-labelledby="player-gift-title"><div class="player-gift-card"><header class="player-gift-head"><span id="player-gift-title">PLAYER PROFILE</span><button id="player-gift-close" class="player-gift-close" type="button" aria-label="Mbyll profilin">×</button></header><div id="player-gift-avatar" class="player-gift-avatar">🙂</div><div id="player-gift-name" class="player-gift-name">PLAYER</div><div class="profile-kiss player-gift-kiss"><span>KISS RECEIVED</span><strong id="player-gift-kiss-count">0</strong></div><div class="player-gift-label">10 GIFTE FALAS</div><div id="player-gift-grid" class="player-gift-grid"><button class="player-gift-option" type="button" data-gift="0">🎁<span>GIFT</span></button><button class="player-gift-option" type="button" data-gift="1">🌹<span>ROSE</span></button><button class="player-gift-option" type="button" data-gift="2">💖<span>HEART</span></button><button class="player-gift-option" type="button" data-gift="3">💋<span>KISS</span></button><button class="player-gift-option" type="button" data-gift="4">🧸<span>TEDDY</span></button><button class="player-gift-option" type="button" data-gift="5">💎<span>DIAMOND</span></button><button class="player-gift-option" type="button" data-gift="6">🦋<span>BUTTERFLY</span></button><button class="player-gift-option" type="button" data-gift="7">🎂<span>CAKE</span></button><button class="player-gift-option" type="button" data-gift="8">🥂<span>CHEERS</span></button><button class="player-gift-option" type="button" data-gift="9">👑<span>CROWN</span></button></div><button id="player-gift-send" type="button" disabled>ZGJIDH NJË DHURATË</button></div></div>
 <div id="choice-panel" class="choice-panel" role="group" aria-label="Zgjidh KISS ose REFUSE">
@@ -613,6 +731,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const footer = document.querySelector(".footer");
   const roomPill = document.querySelector(".topbar .pill");
   const choicePanel = document.getElementById("choice-panel");
+  const challengePanel = document.getElementById("game-mode-challenge");
+  const roomModeControl = document.getElementById("room-mode-control");
+  const roomGameMode = document.getElementById("room-game-mode");
+  const truthDareChoiceArea = document.getElementById("truth-dare-choice-area");
+  const truthDareHistoryButton = document.getElementById("truth-dare-history-button");
+  const truthDareHistory = document.getElementById("truth-dare-history");
+  const truthDareHistoryList = document.getElementById("truth-dare-history-list");
   const chatMessages = document.getElementById("chat-messages");
   const chatComposer = document.getElementById("chat-composer");
   const chatInput = document.getElementById("room-chat-input");
@@ -952,7 +1077,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const seated = !!myPlayer && myPlayer.seatIndex !== null && myPlayer.seatIndex !== undefined;
     if (standUpAction) {
       standUpAction.hidden = !seated;
-      standUpAction.disabled = room?.phase === "choosing";
+      standUpAction.disabled = room?.phase !== "waiting";
     }
     if (tableMenu) tableMenu.hidden = !tableMenuOpen;
     tableMenuTrigger?.setAttribute("aria-expanded", tableMenuOpen ? "true" : "false");
@@ -963,6 +1088,31 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     renderTableMenu();
   };
 
+  const showGameModeChallenge = challenge => {
+    if (!challengePanel) return;
+    if (!challenge) { challengePanel.hidden = true; return; }
+    challengePanel.hidden = false;
+    const title = challengePanel.querySelector("#game-mode-title");
+    const target = challengePanel.querySelector("#game-mode-target");
+    const prompt = challengePanel.querySelector("#game-mode-prompt");
+    const area = challengePanel.querySelector("#game-mode-answer-area");
+    const close = challengePanel.querySelector("#game-mode-close");
+    const truthMode = challenge.mode === "TRUTH" || challenge.mode === "TRUTH_OR_DARE";
+    const dareMode = challenge.mode === "DARE";
+    const isTarget = challenge.targetPlayerId === myPlayerId;
+    const choosing = !!challenge.selectionPending;
+    if (title) title.textContent = choosing ? "CHOOSE YOUR CHALLENGE" : (truthMode ? "TRUTH" : dareMode ? "DARE" : ({MYSTERY:"MYSTERY CARD",SPECIAL_SPIN:"SPECIAL SPIN"})[challenge.mode] || "SURPRISE ROUND");
+    if (target) target.textContent = "SELECTED PLAYER: " + (room?.players?.find(p => p.id === challenge.targetPlayerId)?.name || "PLAYER");
+    if (prompt) prompt.textContent = choosing ? "The bottle selected you. Choose Truth or Dare." : String(challenge.prompt || "Your challenge is ready.");
+    if (truthDareChoiceArea) truthDareChoiceArea.hidden = !(choosing && isTarget);
+    if (area) area.hidden = choosing || !isTarget;
+    const answerInput = challengePanel.querySelector("#game-mode-answer");
+    if (answerInput) answerInput.hidden = truthMode || dareMode;
+    if (close) close.hidden = isTarget;
+    const card = challengePanel.querySelector(".game-mode-card");
+    card?.classList.toggle("truth-card", truthMode && !choosing);
+    card?.classList.toggle("dare-card", dareMode);
+  };
   const sendRoomAction = payload => {
     if (!isConnected || !window.AndroidGameBridge?.sendGameMessage) {
       status("NUK KA LIDHJE ME TAVOLINËN");
@@ -973,6 +1123,41 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     return sent;
   };
 
+  challengePanel?.querySelector("#truth-dare-truth")?.addEventListener("click", () => sendRoomAction({type:"choose-truth-or-dare",choice:"TRUTH"}));
+  challengePanel?.querySelector("#truth-dare-dare")?.addEventListener("click", () => sendRoomAction({type:"choose-truth-or-dare",choice:"DARE"}));
+  roomGameMode?.addEventListener("change", () => sendRoomAction({type:"set-game-mode",mode:roomGameMode.value}));
+  truthDareHistoryButton?.addEventListener("click", () => {
+    const entries = room?.challengeHistory || [];
+    if (truthDareHistoryList) {
+      truthDareHistoryList.replaceChildren();
+      if (!entries.length) truthDareHistoryList.textContent = "No completed rounds yet.";
+      entries.slice().reverse().forEach(entry => {
+        const item=document.createElement("div");
+        item.className="truth-dare-history-item";
+        const heading=document.createElement("strong");
+        heading.textContent=(entry.playerName||"PLAYER")+" · "+entry.mode+" · "+(entry.result==="COMPLETED"?"COMPLETE":entry.result==="SKIPPED"?"SKIPPED":"INTERRUPTED");
+        const prompt=document.createElement("p");prompt.textContent=entry.prompt||"";
+        item.append(heading,prompt);truthDareHistoryList.appendChild(item);
+      });
+    }
+    if (truthDareHistory) truthDareHistory.hidden=false;
+  });
+  document.getElementById("truth-dare-history-close")?.addEventListener("click",()=>{if(truthDareHistory)truthDareHistory.hidden=true;});
+  const renderGameModeControls = () => {
+    if (!room) return;
+    const isOwner = room.ownerId === myPlayerId;
+    if (roomModeControl) roomModeControl.hidden = !(isOwner && ["CLASSIC","TRUTH_OR_DARE"].includes(room.gameMode || "CLASSIC"));
+    if (truthDareHistoryButton) truthDareHistoryButton.hidden = room.gameMode !== "TRUTH_OR_DARE";
+    if (roomGameMode) {
+      roomGameMode.value = room.gameMode === "TRUTH_OR_DARE" ? "TRUTH_OR_DARE" : "CLASSIC";
+      roomGameMode.disabled = room.phase !== "waiting";
+    }
+  };
+  challengePanel?.querySelector("#game-mode-done")?.addEventListener("click", () => {
+    sendRoomAction({type:"challenge-answer",response:"DONE"});
+  });
+  challengePanel?.querySelector("#game-mode-pass")?.addEventListener("click", () => sendRoomAction({type:"challenge-answer",response:"PASS"}));
+  challengePanel?.querySelector("#game-mode-close")?.addEventListener("click", () => showGameModeChallenge(null));
   document.querySelectorAll("#reaction-toolbar [data-reaction]").forEach(button => button.addEventListener("click", () => {
     const reaction = button.dataset.reaction;
     if (reaction) sendRoomAction({ type: "reaction", reaction });
@@ -1350,6 +1535,17 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       case "gift-removed":
         renderGiftEffects();
         break;
+      case "room-kicked":
+      case "room-closed":
+        window.AndroidGameBridge?.closeGameSocket?.();
+        isConnected = false;
+        room = null;
+        myPlayerId = "";
+        if (activeGuest) activeGuest.roomId = "";
+        if (leaveTableAction) leaveTableAction.disabled = false;
+        showLobby();
+        status(message.type === "room-kicked" ? "PRONARI TË LARGOI NGA DHOMA" : "DHOMA U MBYLL NGA PRONARI");
+        break;
       case "left":
         leavingTable = false;
         isConnected = false;
@@ -1371,6 +1567,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         if (lobbyRefreshTimer) { clearInterval(lobbyRefreshTimer); lobbyRefreshTimer = null; }
         myPlayerId = message.playerId;
         room = message.room;
+        showGameModeChallenge(room?.challenge || null);
         if (activeGuest) activeGuest.roomId = String(room?.id || "");
         if (room.round) {
           roundSpinnerId = room.round.spinnerPlayerId;
@@ -1380,12 +1577,14 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           bottleAnimationFinished = true;
         }
         renderRoom();
+        renderGameModeControls();
         requestProfileStats();
         if (selectedAvatarFrame) sendAvatarFrameUpdate();
         status("U LIDHE ME SERVERIN MULTIPLAYER");
         break;
       case "room-state":
         room = message.room;
+        showGameModeChallenge(room?.challenge || null);
         if (room.round) {
           roundSpinnerId = room.round.spinnerPlayerId;
           roundTargetId = room.round.targetPlayerId;
@@ -1393,6 +1592,17 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           room.roundDeadline = choiceDeadline;
         }
         renderRoom();
+        renderTableMenu();
+        renderGameModeControls();
+        break;
+      case "truth-dare-choice-requested":
+        showGameModeChallenge({ ...message, mode:"TRUTH_OR_DARE", selectionPending:true });
+        status(message.targetPlayerId === myPlayerId ? "CHOOSE TRUTH OR DARE" : "WAITING FOR SELECTED PLAYER");
+        break;
+      case "game-mode-changed":
+        if (room) room.gameMode = message.gameMode;
+        renderGameModeControls();
+        status("GAME MODE UPDATED");
         break;
       case "seat-reserved":
         status("KARRIGJA U REZERVUA · DO TË ULESH PAS RAUNDIT AKTUAL");
@@ -1415,6 +1625,23 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           room.turnDeadline = message.deadline;
         }
         renderTurn();
+        renderTableMenu();
+        break;
+      case "challenge-started":
+        showGameModeChallenge(message);
+        if (message.mode === "TRUTH" || message.mode === "DARE") {
+          const targetIndex=getSeatIndex(message.targetPlayerId);
+          if(targetIndex>=0)seats[targetIndex].classList.add(message.mode==="TRUTH"?"truth-selected":"dare-selected");
+          window.AurexCinematicEngine?.setMode(message.mode==="TRUTH"?"TRUTH_RESULT":"DARE_RESULT",[message.targetPlayerId]);
+          window.AurexCinematicEngine?.playSound(message.mode==="TRUTH"?"TRUTH_SELECTED":"DARE_SELECTED");
+        }
+        status("SFIDË E RE · "+String(message.mode||"").replaceAll("_"," "));
+        break;
+      case "challenge-completed":
+        showGameModeChallenge(null);
+        seats.forEach(seat=>seat.classList.remove("truth-selected","dare-selected"));
+        window.AurexCinematicEngine?.setMode("DEFAULT_VIEW");
+        status("SFIDA PËRFUNDOI · "+String(message.result||""));
         break;
       case "round-started":
         if (room) {
@@ -1511,6 +1738,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         status("RADHA KALOI TE LOJTARI TJETËR");
         break;
       case "error":
+        renderGameModeControls();
         if (lobbyJoinPending) clearLobbyJoinPending();
         if (leavingTable) {
           leavingTable = false;
@@ -1528,9 +1756,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
   };
 
-  const connectSocket = (playerId, playerName, guestToken, roomId, invitationToken = "") => {
+  const connectSocket = (playerId, playerName, guestToken, roomId, invitationToken = "", gameMode = "") => {
     if (!SERVER_WS) { const error = "SERVERI NUK ËSHTË KONFIGURUAR · GAME_SERVER_URL"; status(error); showErrorPopup(error); return; }
-    if (!window.AndroidGameBridge?.connectGame) {
+    if (!window.AndroidGameBridge?.connectGame && !(gameMode && window.AndroidGameBridge?.connectGameMode)) {
       const error = "LIDHJA NATIVE MULTIPLAYER NUK ËSHTË E DISPONUESHME";
       status(error);
       showErrorPopup(error);
@@ -1538,9 +1766,11 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
     activeGuest = { playerId, playerName, guestToken, roomId };
     status("DUKE U LIDHUR ME TAVOLINËN…");
-    const started = invitationToken && window.AndroidGameBridge.connectGameWithInvite
-      ? window.AndroidGameBridge.connectGameWithInvite(playerId, playerName, guestToken, roomId || "", profilePhotoData || "", invitationToken)
-      : window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
+    const started = gameMode && window.AndroidGameBridge.connectGameMode
+      ? window.AndroidGameBridge.connectGameMode(playerId, playerName, guestToken, roomId || "", profilePhotoData || "", gameMode)
+      : invitationToken && window.AndroidGameBridge.connectGameWithInvite
+        ? window.AndroidGameBridge.connectGameWithInvite(playerId, playerName, guestToken, roomId || "", profilePhotoData || "", invitationToken)
+        : window.AndroidGameBridge.connectGame(playerId, playerName, guestToken, roomId || "", profilePhotoData || "");
     if (!started) {
       const error = "NUK U NIS DOT LIDHJA MULTIPLAYER";
       if (lobbyJoinPending) failLobbyJoin(error);
@@ -1552,6 +1782,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     if (!activeGuest || !roomId || !invitationToken) return false;
     leavingTable = false;
     connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, roomId, invitationToken);
+    return true;
+  };
+
+  window.AurexJoinPublicRoom = roomId => {
+    if (!activeGuest || !roomId) return false;
+    leavingTable = false;
+    connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, roomId, "");
     return true;
   };
 
@@ -1654,9 +1891,60 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     lobbyRefreshTimer = setInterval(refreshLobbyRooms, 5000);
   };
 
+  const beginLobbyJoin = (button, connect) => {
+    if (!activeGuest || button.disabled || lobbyJoinPending) return;
+    lobbyJoinPending = true;
+    button.disabled = true;
+    button.textContent = "JOINING…";
+    if (lobbyMessage) lobbyMessage.textContent = "SERVERI PO VERIFIKON VENDIN E LIRË…";
+    if (lobbyRefreshTimer) { clearInterval(lobbyRefreshTimer); lobbyRefreshTimer = null; }
+    if (lobbyJoinTimeout) clearTimeout(lobbyJoinTimeout);
+    lobbyJoinTimeout = setTimeout(() => {
+      if (lobbyJoinPending) failLobbyJoin("KOHA MBAROI: SERVERI NUK KONFIRMOI HYRJEN BRENDA 15 SEKONDASH.");
+    }, 15000);
+    leavingTable = false;
+    connect();
+  };
+
   const renderLobbyRooms = rooms => {
     if (!tableList || lobbyJoinPending) return;
     tableList.replaceChildren();
+
+    const specialCard = document.createElement("section");
+    specialCard.className = "special-mode-card";
+    const specialHeading = document.createElement("div");
+    specialHeading.className = "special-mode-heading";
+    specialHeading.textContent = "SPECIAL GAME MODES";
+    const specialDescription = document.createElement("div");
+    specialDescription.className = "special-mode-description";
+    specialDescription.textContent = "ZGJIDH NJË MËNYRË DHE HYR NË TAVOLINËN E SAJ";
+    const specialControls = document.createElement("div");
+    specialControls.className = "special-mode-controls";
+    const specialSelect = document.createElement("select");
+    specialSelect.className = "special-mode-select";
+    specialSelect.setAttribute("aria-label", "Zgjidh mënyrën speciale");
+    [
+      ["TRUTH_OR_DARE","TRUTH OR DARE"],
+      ["MYSTERY","MYSTERY CARD"],
+      ["SPECIAL_SPIN","SPECIAL SPIN"],
+      ["SURPRISE","SURPRISE ROUND"]
+    ].forEach(([value,label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      specialSelect.appendChild(option);
+    });
+    const specialJoin = document.createElement("button");
+    specialJoin.type = "button";
+    specialJoin.className = "table-card-join special-mode-join";
+    specialJoin.textContent = "JOIN MODE TABLE";
+    specialJoin.addEventListener("click", () => beginLobbyJoin(specialJoin, () =>
+      connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, "", "", specialSelect.value)
+    ));
+    specialControls.append(specialSelect, specialJoin);
+    specialCard.append(specialHeading, specialDescription, specialControls);
+    tableList.appendChild(specialCard);
+
     const filter = document.createElement("input");
     filter.type = "search";
     filter.placeholder = "SEARCH PUBLIC ROOMS";
@@ -1670,6 +1958,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       const query = filter.value.trim().toLowerCase();
       const visible = (Array.isArray(rooms) ? rooms : []).filter(room =>
         room && room.visibility !== "private" &&
+        String(room.gameMode || "CLASSIC").toUpperCase() === "CLASSIC" &&
         (!query || String(room.name || "").toLowerCase().includes(query) || String(room.theme || "").toLowerCase().includes(query))
       );
       if (!visible.length) {
@@ -1698,16 +1987,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         count.appendChild(small);bottom.appendChild(count);main.append(head,felt,bottom);
         const button=document.createElement("button");button.type="button";button.className="table-card-join";
         button.textContent=available?"JOIN TABLE":"FULL";button.disabled=!available;
-        button.addEventListener("click",()=>{
-          if(!activeGuest||button.disabled||lobbyJoinPending)return;
-          lobbyJoinPending=true;button.disabled=true;button.textContent="JOINING…";
-          if(lobbyMessage)lobbyMessage.textContent="SERVERI PO VERIFIKON VENDIN E LIRË…";
-          if(lobbyRefreshTimer){clearInterval(lobbyRefreshTimer);lobbyRefreshTimer=null}
-          if(lobbyJoinTimeout)clearTimeout(lobbyJoinTimeout);
-          lobbyJoinTimeout=setTimeout(()=>{if(lobbyJoinPending)failLobbyJoin("KOHA MBAROI: SERVERI NUK KONFIRMOI HYRJEN BRENDA 15 SEKONDASH.")},15000);
-          leavingTable=false;
-          connectSocket(activeGuest.playerId,activeGuest.playerName,activeGuest.guestToken,String(table.id||""));
-        });
+        button.addEventListener("click",()=>beginLobbyJoin(button,() =>
+          connectSocket(activeGuest.playerId,activeGuest.playerName,activeGuest.guestToken,String(table.id||""))
+        ));
         card.append(main,button);cards.appendChild(card);
       });
     };
@@ -1937,7 +2219,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     // vertical separation between every layer (no coplanar surfaces).
     const tableGroup=new THREE.Group();scene.add(tableGroup);
     const makeLayer=(radiusX,radiusZ,height,centerY,material)=>{
-      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusX,radiusX,height,160,1,false),material);
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusX,radiusX,height,224,1,false),material);
       mesh.scale.z=radiusZ/radiusX;
       mesh.position.y=centerY;
       mesh.frustumCulled=true;
@@ -1958,7 +2240,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     makeLayer(3.68,2.18,.035,.4425,emeraldFelt);  // felt: .425 .. .460
 
     const addEllipseRing=(rx,rz,y,tube,material)=>{
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,tube,8,192),material);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,tube,10,256),material);
       ring.rotation.x=Math.PI/2;
       ring.position.y=y;
       ring.scale.set(rx,rz,1);
@@ -1990,13 +2272,13 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const bottleShadow=new THREE.Mesh(new THREE.CircleGeometry(.86,48),new THREE.MeshBasicMaterial({map:softShadowTexture,transparent:true,opacity:.58,depthWrite:false,side:THREE.DoubleSide}));
     bottleShadow.rotation.x=-Math.PI/2;bottleShadow.position.set(0,.463,0);bottleShadow.scale.z=.38;scene.add(bottleShadow);
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
-    const glassGeo=new THREE.LatheGeometry(profile,40);
+    const glassGeo=new THREE.LatheGeometry(profile,64);
     glassGeo.rotateZ(-Math.PI/2);
-    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf1fff9,metalness:0,roughness:.045,transmission:.98,thickness:.24,ior:1.46,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.25,attenuationColor:0xc6f5e5,attenuationDistance:2.4,side:THREE.DoubleSide}));
+    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf1fff9,metalness:0,roughness:.028,transmission:.98,thickness:.3,ior:1.46,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:.018,envMapIntensity:1.45,attenuationColor:0xc6f5e5,attenuationDistance:2.8,side:THREE.DoubleSide}));
     glass.castShadow=true;bottle.add(glass);
     const core=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.82,8,16),new THREE.MeshPhysicalMaterial({color:0x2b8068,roughness:.42,metalness:0,transparent:true,opacity:.22,transmission:.35,clearcoat:.5}));
     core.rotation.z=Math.PI/2;core.scale.set(1,.7,.62);bottle.add(core);
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.34,32),new THREE.MeshPhysicalMaterial({color:0x91d9c2,metalness:.12,roughness:.12,transmission:.4,transparent:true,opacity:.8}));
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.34,32),new THREE.MeshPhysicalMaterial({color:0x91d9c2,metalness:.12,roughness:.08,transmission:.55,transparent:true,opacity:.84}));
     neck.rotation.z=Math.PI/2;neck.position.x=1.22;bottle.add(neck);
     const stopper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.17,32),new THREE.MeshStandardMaterial({color:0xd8ad5c,metalness:.88,roughness:.2}));
     stopper.rotation.z=Math.PI/2;stopper.position.x=1.43;stopper.castShadow=true;bottle.add(stopper);
@@ -2023,14 +2305,18 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       SPIN_VIEW:sceneRoot.clientWidth<650?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2},
       SELECTION_VIEW:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16},
       KISS_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18},
-      REFUSE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18}
+      REFUSE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18},
+      TRUTH_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.6,lookY:.16}:{x:0,y:8.9,z:13.6,lookY:.16},
+      DARE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.6,lookY:.16}:{x:0,y:8.9,z:13.6,lookY:.16}
     };
     const lightingModes={
       NORMAL:{key:2.0,rim:9,gold:7,keyColor:0xffe9c7,rimColor:0x39d6c0,goldColor:0xffc66d},
       SPINNING:{key:2.15,rim:11,gold:9,keyColor:0xffedcf,rimColor:0x4be0c5,goldColor:0xffd17a},
       SELECTED:{key:2.0,rim:10,gold:11,keyColor:0xffedcf,rimColor:0x65d8bd,goldColor:0xffd98d},
       KISS_RESULT:{key:1.9,rim:8,gold:12,keyColor:0xffe1ca,rimColor:0xd78c9d,goldColor:0xffd09a},
-      REFUSE_RESULT:{key:1.8,rim:7,gold:7,keyColor:0xdce8f7,rimColor:0x9cb6d0,goldColor:0xd5dce8}
+      REFUSE_RESULT:{key:1.8,rim:7,gold:7,keyColor:0xdce8f7,rimColor:0x9cb6d0,goldColor:0xd5dce8},
+      TRUTH_RESULT:{key:2.1,rim:12,gold:10,keyColor:0xd7e6ff,rimColor:0x397dff,goldColor:0xf3d99b},
+      DARE_RESULT:{key:2.0,rim:12,gold:10,keyColor:0xffd8df,rimColor:0xe52e50,goldColor:0xf3d99b}
     };
     const lightingColors={};
     Object.keys(lightingModes).forEach(mode=>{lightingColors[mode]={key:new THREE.Color(lightingModes[mode].keyColor),rim:new THREE.Color(lightingModes[mode].rimColor),gold:new THREE.Color(lightingModes[mode].goldColor)};});
@@ -2040,7 +2326,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       "ruby-red":{felt:0x651b2b,wood:0x1b0b0c,woodLight:0x351719,gold:0xc88a7b,goldBright:0xf0c1a8,cushion:0x210e13},
       "midnight-blue":{felt:0x102b50,wood:0x080f1c,woodLight:0x17263d,gold:0xc9ad70,goldBright:0xf0d89b,cushion:0x0b1b31}
     };
-    const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_SPIN:[330,440],BOTTLE_SLOWDOWN:[392,330],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
+    const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_SPIN:[330,440],BOTTLE_SLOWDOWN:[392,330],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],TRUTH_SELECTED:[587,740,880],DARE_SELECTED:[392,494,622],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
     let currentMode="NORMAL",activeCameraMode="DEFAULT_VIEW",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
     let audioContext=null,audioEnabled=false,masterVolume=.35,activeOscillators=[],spinStartedAt=0,spinAudioStage=0;
     const clamp01=value=>Math.max(0,Math.min(1,value));
@@ -2183,7 +2469,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 (()=>{const panel=document.getElementById("room-chat"),button=document.getElementById("chat-collapse");if(!panel||!button)return;button.addEventListener("click",()=>{const collapsed=panel.classList.toggle("collapsed");button.setAttribute("aria-expanded",String(!collapsed));button.textContent=collapsed?"OPEN CHAT":"MINIMIZE";});})();
 </script>
 
-<style id="aurex-cinematic-ui">
+<style id="aurex-social-world-modes">.game-mode-menu-label{padding:8px 10px 4px;color:#aebbc9;font-size:9px;font-weight:900;letter-spacing:.12em}.game-mode-challenge{position:fixed;z-index:130;inset:0;display:grid;place-items:center;padding:18px;background:#020711dd}.game-mode-challenge[hidden]{display:none!important}.game-mode-card{width:min(92vw,440px);padding:22px;border:1px solid #d7b46a;border-radius:20px;background:linear-gradient(145deg,#173a35,#071522);box-shadow:0 22px 70px #000d;text-align:center}.game-mode-title{color:#f3d99b;font-weight:1000;letter-spacing:.14em;font-size:13px}.game-mode-target{margin-top:12px;color:#9fc9bd;font-size:11px}.game-mode-prompt{margin:18px 0;color:#fff;font-size:18px;font-weight:800;line-height:1.4}.game-mode-answer-area{display:grid;gap:8px}.game-mode-answer-area[hidden]{display:none}.game-mode-answer-area input{min-height:42px;padding:10px;border:1px solid #ffffff44;border-radius:9px;background:#07111f;color:#fff}.game-mode-answer-area button,.game-mode-close{min-height:42px;border:1px solid #f3d99b;border-radius:9px;background:#d7b46a;color:#21170c;font-weight:900}.game-mode-answer-area button+button{background:#142536;color:#f3d99b}</style>\n<style id="aurex-cinematic-ui">
 .reaction-toolbar{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2.4vw,12px);min-height:25px;flex:0 0 25px}
 .reaction-toolbar button{width:29px;height:25px;padding:0;border:1px solid #d7b46a35;border-radius:9px;background:#ffffff0a;font-size:16px;line-height:1;cursor:pointer}
 .room-chat{height:128px}.chat-messages{max-height:38px}.room-chat.collapsed .reaction-toolbar{display:none}
@@ -2247,4 +2533,32 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 </style>
 
 <script src="social-world.js"></script>
+<style id="truth-dare-premium-ui">
+.room-mode-control select{max-width:148px;min-height:38px;padding:0 9px;border:1px solid #d7b46a;border-radius:10px;background:#101b2b;color:#f3d99b;font-size:10px;font-weight:900;letter-spacing:.06em}
+.truth-dare-choice-area{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.truth-dare-choice-area[hidden]{display:none!important}
+.truth-dare-choice-area button{min-height:52px;border:1px solid #f3d99b;border-radius:12px;color:#fff;font-weight:1000;letter-spacing:.12em;box-shadow:0 8px 20px #0008;transition:transform .18s ease,filter .18s ease}
+.truth-dare-choice-area button:active{transform:scale(.97)}
+.seat.truth-selected .avatar{border-color:#75aaff;box-shadow:0 0 0 5px #3179ff88,0 0 28px #3179ff,0 8px 22px #000d}
+.seat.dare-selected .avatar{border-color:#ff9aaa;box-shadow:0 0 0 5px #e52e5088,0 0 28px #e52e50,0 8px 22px #000d}
+#truth-dare-truth{background:linear-gradient(145deg,#174fbd,#071c53);box-shadow:0 0 22px #3179ff55}
+#truth-dare-dare{background:linear-gradient(145deg,#a51f3d,#4b091a);box-shadow:0 0 22px #f02e4d44}
+.game-mode-card{animation:truth-dare-card-in .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes truth-dare-card-in{from{opacity:0;transform:perspective(900px) rotateY(-12deg) scale(.94)}to{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+.game-mode-card.truth-card{background:linear-gradient(145deg,#102c61,#050e25);border-color:#d7b46a;box-shadow:0 22px 70px #000d,0 0 28px #286cff55}
+.game-mode-card.dare-card{background:linear-gradient(145deg,#65152a,#1a0711);border-color:#d7b46a;box-shadow:0 22px 70px #000d,0 0 28px #e52b4b55}
+.truth-dare-history{position:fixed;z-index:145;inset:0;display:grid;place-items:center;padding:18px;background:#020711dd}
+.truth-dare-history[hidden]{display:none!important}
+.truth-dare-history-card{width:min(92vw,440px);max-height:70vh;overflow:auto;padding:18px;border:1px solid #d7b46a;border-radius:16px;background:#0b1728;color:#fff}
+.truth-dare-history-card header{display:flex;justify-content:space-between;align-items:center;color:#f3d99b}
+.truth-dare-history-card header button{width:36px;height:36px;border:1px solid #d7b46a;border-radius:9px;background:#17283c;color:#fff;font-size:20px}
+.truth-dare-history-item{padding:10px 0;border-bottom:1px solid #ffffff20}
+.truth-dare-history-item strong{font-size:11px;color:#f3d99b}
+.truth-dare-history-item p{margin:5px 0 0;font-size:13px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.truth-dare-choice-area button{transition:none}.game-mode-card{animation:none}}
+</style>
+
+<script id="aurex-chat-keyboard-safe">
+(()=>{const panel=document.getElementById("room-chat"),input=document.getElementById("room-chat-input"),viewport=window.visualViewport;if(!panel||!input||!viewport)return;const update=()=>{const focused=document.activeElement===input;const offset=focused?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;panel.style.setProperty("--aurex-keyboard-offset",offset+"px")};input.addEventListener("focus",update);input.addEventListener("blur",()=>panel.style.setProperty("--aurex-keyboard-offset","0px"));viewport.addEventListener("resize",update);viewport.addEventListener("scroll",update);})();
+</script>
 </body></html>

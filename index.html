@@ -2,7 +2,7 @@
 <html lang="sq">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d19"><title>Spin the Bottle — Table Design</title>
+<meta name="theme-color" content="#080d19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><title>Spin the Bottle — Table Design</title>
 <style>
 :root{color-scheme:dark;--gold:#d7b46a;--gold2:#f3d99b;--cyan:#53d9e8;--ink:#070b14}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1b2940 0,#0c1424 43%,#050811 100%);font-family:Inter,system-ui,Segoe UI,sans-serif;color:#fff}
@@ -302,4 +302,4 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   }
 })();
 </script>
-</body></html>
+<script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("AUREX offline mode unavailable:",error)));}</script>\n</body></html>
