@@ -1423,6 +1423,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           room.roundDeadline = choiceDeadline;
         }
         renderRoom();
+        renderTableMenu();
         break;
       case "seat-reserved":
         status("KARRIGJA U REZERVUA · DO TË ULESH PAS RAUNDIT AKTUAL");
@@ -1445,6 +1446,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
           room.turnDeadline = message.deadline;
         }
         renderTurn();
+        renderTableMenu();
         break;
       case "challenge-started":
         showGameModeChallenge(message);
