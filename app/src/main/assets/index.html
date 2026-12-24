@@ -1776,8 +1776,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
   try{
     renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<600?1.15:1.5));
-    renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled=false;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.12;
@@ -1786,11 +1785,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     camera.position.set(0,9.7,15.2);
     camera.lookAt(0,.05,0);
     scene.add(new THREE.HemisphereLight(0xc9e8ff,0x17251c,2.0));
-    const key=new THREE.DirectionalLight(0xffe9c7,2.5);
-    key.position.set(-4,9,6);key.castShadow=true;
-    key.shadow.mapSize.set(1024,1024);
-    key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;
-    key.shadow.bias=-.00025;scene.add(key);
+    const key=new THREE.DirectionalLight(0xffe9c7,2.0);\n    key.position.set(-4,9,6);scene.add(key);
     const rimLight=new THREE.PointLight(0x39d6c0,9,12,2);
     rimLight.position.set(4,3,-3);scene.add(rimLight);
     const goldLight=new THREE.PointLight(0xffc66d,7,10,2);
@@ -1858,7 +1853,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       new THREE.SphereGeometry(.045,20,16),
       goldBright
     );
-    centerPoint.position.set(0,.505,0);tableGroup.add(centerPoint);
+    centerPoint.position.set(0,.529,0);tableGroup.add(centerPoint);
     // Physically shaded glass bottle with an emerald inner core and gold label.
     bottle=new THREE.Group();bottle.position.set(0,.76,0);scene.add(bottle);
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
