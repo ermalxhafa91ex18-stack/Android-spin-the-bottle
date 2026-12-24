@@ -2325,32 +2325,22 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 
 
 <style id="aurex-seat-layout-v3">
-/* Seat positions pulled slightly inward toward the table */
-.s1{top:29%!important}
+/* Bring all seats closer to the table and keep the six positions balanced */
+.s1{top:29%!important;left:50%!important;transform:translateX(-50%)!important}
 .s2{top:34%!important;right:7%!important}
 .s3{bottom:28%!important;right:10%!important}
-.s4{bottom:16%!important}
+.s4{bottom:16%!important;left:50%!important;transform:translateX(-50%)!important}
 .s5{bottom:28%!important;left:10%!important}
 .s6{top:34%!important;left:7%!important}
-
-/* Avatar sizing is controlled by the single final avatar rule below. */
 @media(max-width:650px){
-  .s1{top:29%!important}
-  .s2{top:34%!important;right:7%!important}
-  .s3{bottom:28%!important;right:8%!important}
-  .s4{bottom:16%!important}
-  .s5{bottom:28%!important;left:8%!important}
-  .s6{top:34%!important;left:7%!important}
-  .seat .avatar{width:90px!important;height:90px!important;font-size:41px!important}
-  .seat.open-seat .avatar{width:54px!important;height:54px!important;font-size:14px!important}
-}
-@media(max-width:380px){
-  .seat .avatar{width:82px!important;height:82px!important;font-size:37px!important}
-  .seat.open-seat .avatar{width:50px!important;height:50px!important}
-}
-@media(max-height:620px){
-  .seat .avatar{width:82px!important;height:82px!important;font-size:37px!important}
-  .seat.open-seat .avatar{width:50px!important;height:50px!important}
+  .seat{width:104px!important;gap:3px!important}
+  .s1{top:32%!important}
+  .s2{top:38%!important;right:10%!important}
+  .s3{bottom:33%!important;right:10%!important}
+  .s4{bottom:21%!important}
+  .s5{bottom:33%!important;left:10%!important}
+  .s6{top:38%!important;left:10%!important}
+  .seat .name{max-width:104px!important}
 }
 </style>
 
