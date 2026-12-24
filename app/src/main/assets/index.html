@@ -2287,5 +2287,46 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .graphics-settings{margin-top:15px;padding-top:13px;border-top:1px solid #d7b46a33}.graphics-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.graphics-options button{min-height:34px;border:1px solid #d7b46a55;border-radius:9px;background:#081321;color:#d8c69e;font-size:9px;font-weight:900}.graphics-options button.active{border-color:#f3d99b;background:#d7b46a22;box-shadow:0 0 0 1px #f3d99b55}
 </style>
 
+
+<style id="aurex-seat-layout-v3">
+/* Seat positions pulled slightly inward toward the table */
+.s1{top:29%!important}
+.s2{top:34%!important;right:7%!important}
+.s3{bottom:28%!important;right:10%!important}
+.s4{bottom:16%!important}
+.s5{bottom:28%!important;left:10%!important}
+.s6{top:34%!important;left:7%!important}
+
+/* Slightly larger player avatars */
+.seat .avatar{width:clamp(94px,9.5vw,112px)!important;height:clamp(94px,9.5vw,112px)!important;font-size:clamp(41px,4.7vw,53px)!important}
+.seat.open-seat .avatar{width:56px!important;height:56px!important;font-size:15px!important}
+
+/* Keep the active-turn progress ring inside the avatar frame */
+.seat.turn .avatar::after,
+.seat.voting .avatar::after{
+  inset:4px!important;
+  padding:4px!important;
+  border-radius:10px!important;
+}
+@media(max-width:650px){
+  .s1{top:29%!important}
+  .s2{top:34%!important;right:7%!important}
+  .s3{bottom:28%!important;right:8%!important}
+  .s4{bottom:16%!important}
+  .s5{bottom:28%!important;left:8%!important}
+  .s6{top:34%!important;left:7%!important}
+  .seat .avatar{width:90px!important;height:90px!important;font-size:41px!important}
+  .seat.open-seat .avatar{width:54px!important;height:54px!important;font-size:14px!important}
+}
+@media(max-width:380px){
+  .seat .avatar{width:82px!important;height:82px!important;font-size:37px!important}
+  .seat.open-seat .avatar{width:50px!important;height:50px!important}
+}
+@media(max-height:620px){
+  .seat .avatar{width:82px!important;height:82px!important;font-size:37px!important}
+  .seat.open-seat .avatar{width:50px!important;height:50px!important}
+}
+</style>
+
 <script src="social-world.js"></script>
 </body></html>
