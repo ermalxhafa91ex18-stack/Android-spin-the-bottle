@@ -1555,6 +1555,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     return true;
   };
 
+  window.AurexJoinPublicRoom = roomId => {
+    if (!activeGuest || !roomId) return false;
+    leavingTable = false;
+    connectSocket(activeGuest.playerId, activeGuest.playerName, activeGuest.guestToken, roomId, "");
+    return true;
+  };
+
   const submitChoice = choice => {
     if (!choicePromptOpen || choiceSubmitted || !isConnected || serverNow() >= choiceDeadline) return;
     const sent = window.AndroidGameBridge?.sendGameMessage?.(JSON.stringify({ type: "answer", choice }));
