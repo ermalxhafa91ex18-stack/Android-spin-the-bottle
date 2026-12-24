@@ -885,7 +885,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
       seat.classList.remove("me", "selected");
       if (player) {
         seat.dataset.playerId = player.id;
-        seat.dataset.presence = player.connected ? "online" : "offline";
+        seat.dataset.presence = player.presence || (player.connected ? "online" : "offline");
         let levelBadge = seat.querySelector(".level-badge");
         if (!levelBadge) { levelBadge = document.createElement("span"); levelBadge.className = "level-badge"; seat.insertBefore(levelBadge, chips); }
         levelBadge.textContent = "LVL " + String(player.level || 1);
@@ -899,7 +899,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         const frame = player.id === myPlayerId ? selectedAvatarFrame : player.frame;
         if (validAvatarFrames.includes(frame)) seat.classList.add("frame-" + frame);
-        chips.textContent = player.isBot ? "BOT" : (player.id === myPlayerId ? "YOU" : (player.connected ? "ONLINE" : "OFFLINE"));
+        chips.textContent = player.isBot ? "BOT" : (player.id === myPlayerId ? "YOU" : String(player.presence || (player.connected ? "online" : "offline")).toUpperCase());
         if (player.id === myPlayerId) seat.classList.add("me");
       } else {
         name.textContent = item?.status === "reserved" ? "RESERVED" : "";
@@ -976,6 +976,15 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     const reaction = button.dataset.reaction;
     if (reaction) sendRoomAction({ type: "reaction", reaction });
   }));
+
+  let lastActivitySent = 0;
+  const sendPresenceActivity = () => {
+    const now = Date.now();
+    if (!isConnected || now - lastActivitySent < 30000) return;
+    lastActivitySent = now;
+    sendRoomAction({ type: "activity" });
+  };
+  ["pointerdown","touchstart","keydown"].forEach(eventName => window.addEventListener(eventName, sendPresenceActivity, { passive: true }));
 
   const openPlayerGiftProfile = player => {
     if (!player || !player.id || !playerGiftProfile) return;
@@ -2176,4 +2185,11 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .neutral-reveal{position:absolute;z-index:34;left:50%;top:50%;transform:translate(-50%,-50%);color:#dce7f2;font-size:36px;font-weight:300;text-shadow:0 0 12px #b8c9dc99;pointer-events:none;animation:aurex-neutral-reveal 1.8s ease-out forwards}
 @keyframes aurex-neutral-reveal{0%{opacity:0;transform:translate(-50%,-42%) scale(.72)}24%{opacity:1}100%{opacity:0;transform:translate(-50%,-66%) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.neutral-reveal{animation:none;opacity:.75}}
+</style>
+
+<style id="aurex-presence-status">
+.seat[data-presence="reconnecting"] .avatar:after{background:#e7b45e;box-shadow:0 0 8px #e7b45e77;animation:aurex-presence-breathe 1.8s ease-in-out infinite alternate}
+.seat[data-presence="away"] .avatar:after{background:#94a3b8;box-shadow:0 0 5px #94a3b855}
+@keyframes aurex-presence-breathe{from{opacity:.62}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.seat[data-presence="reconnecting"] .avatar:after{animation:none}}
 </style>
