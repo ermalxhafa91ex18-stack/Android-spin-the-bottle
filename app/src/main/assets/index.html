@@ -1770,7 +1770,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
 .scene>.bottle-wrap{opacity:0!important;pointer-events:none!important}
 .scene>.center-mark{opacity:0!important}
 .seat{z-index:12}
-@media(prefers-reduced-motion:reduce){#spin3d-canvas{display:none}}
+@media(prefers-reduced-motion:reduce){.bottle-wrap.spinning .bottle{animation-duration:.18s!important;animation-timing-function:linear!important}}
 
 /* AUREX visual refinement */
 .stage{padding:clamp(62px,8vh,82px) 0 calc(env(safe-area-inset-bottom,0px) + 118px);min-height:100dvh}
@@ -1849,6 +1849,21 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     rimLight.position.set(4,3,-3);scene.add(rimLight);
     const goldLight=new THREE.PointLight(0xffc66d,7,10,2);
     goldLight.position.set(-4,2,4);scene.add(goldLight);
+    // Procedural cube environment adds real reflection detail to the physical glass.
+    const envFaces=[];
+    for(let face=0;face<6;face++){
+      const tile=document.createElement("canvas");tile.width=128;tile.height=128;
+      const ctx=tile.getContext("2d");
+      const gradient=ctx.createLinearGradient(0,0,128,128);
+      gradient.addColorStop(0,face%2?"#d8c18b":"#b8d9cd");
+      gradient.addColorStop(.42,"#203d3a");gradient.addColorStop(1,"#08111d");
+      ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
+      ctx.fillStyle="rgba(255,238,190,.32)";ctx.fillRect(18+face*7,8,8,112);
+      ctx.fillStyle="rgba(58,190,151,.16)";ctx.fillRect(82,0,22,128);
+      envFaces.push(tile);
+    }
+    const environmentMap=new THREE.CubeTexture(envFaces);environmentMap.needsUpdate=true;scene.environment=environmentMap;
+    const bottleSweep=new THREE.PointLight(0xd8fff0,0,4,2);bottleSweep.position.set(-1.8,1.5,1.5);scene.add(bottleSweep);
     // Floor and a lightweight soft contact shadow; no shadow-map acne.
     const floor=new THREE.Mesh(
       new THREE.CircleGeometry(7.2,96),
@@ -1918,7 +1933,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
     const glassGeo=new THREE.LatheGeometry(profile,40);
     glassGeo.rotateZ(-Math.PI/2);
-    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xe7fff7,metalness:0,roughness:.035,transmission:.98,thickness:.16,ior:1.48,transparent:true,opacity:.24,clearcoat:1,clearcoatRoughness:.025,side:THREE.DoubleSide}));
+    const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf1fff9,metalness:0,roughness:.045,transmission:.98,thickness:.24,ior:1.46,transparent:false,opacity:1,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.25,attenuationColor:0xc6f5e5,attenuationDistance:2.4,side:THREE.DoubleSide}));
     glass.castShadow=true;bottle.add(glass);
     const core=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.82,8,16),new THREE.MeshPhysicalMaterial({color:0x2b8068,roughness:.42,metalness:0,transparent:true,opacity:.22,transmission:.35,clearcoat:.5}));
     core.rotation.z=Math.PI/2;core.scale.set(1,.7,.62);bottle.add(core);
@@ -1938,10 +1953,101 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const resize=()=>{
       const w=Math.max(1,sceneRoot.clientWidth),h=Math.max(1,sceneRoot.clientHeight);
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-      const narrow=w<650;camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);camera.lookAt(0,.12,0);
+      const narrow=w<650;camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);cameraTarget=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:cameraModes.DEFAULT_VIEW;camera.lookAt(0,.12,0);
     };
     if("ResizeObserver"in window)new ResizeObserver(resize).observe(sceneRoot);else window.addEventListener("resize",resize);
     resize();
+    const prefersReducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const cameraModes={
+      DEFAULT_VIEW:{x:0,y:9.2,z:13.4,lookY:.12},
+      SPIN_VIEW:{x:0,y:8.75,z:13.1,lookY:.2},
+      SELECTION_VIEW:{x:0,y:9.0,z:13.7,lookY:.16},
+      KISS_RESULT:{x:0,y:8.95,z:13.8,lookY:.18},
+      REFUSE_RESULT:{x:0,y:8.95,z:13.8,lookY:.18}
+    };
+    const lightingModes={
+      NORMAL:{key:2.0,rim:9,gold:7,keyColor:0xffe9c7,rimColor:0x39d6c0,goldColor:0xffc66d},
+      SPINNING:{key:2.15,rim:11,gold:9,keyColor:0xffedcf,rimColor:0x4be0c5,goldColor:0xffd17a},
+      SELECTED:{key:2.0,rim:10,gold:11,keyColor:0xffedcf,rimColor:0x65d8bd,goldColor:0xffd98d},
+      KISS_RESULT:{key:1.9,rim:8,gold:12,keyColor:0xffe1ca,rimColor:0xd78c9d,goldColor:0xffd09a},
+      REFUSE_RESULT:{key:1.8,rim:7,gold:7,keyColor:0xdce8f7,rimColor:0x9cb6d0,goldColor:0xd5dce8}
+    };
+    const themePresets={
+      "royal-emerald":{felt:0x006b50,wood:0x17110f,woodLight:0x30221b,gold:0xd9b66f,goldBright:0xf5d991,cushion:0x111c1a},
+      "black-diamond":{felt:0x111820,wood:0x070b10,woodLight:0x171f29,gold:0xb8c5d4,goldBright:0xe5edf5,cushion:0x090e14},
+      "ruby-red":{felt:0x651b2b,wood:0x1b0b0c,woodLight:0x351719,gold:0xc88a7b,goldBright:0xf0c1a8,cushion:0x210e13},
+      "midnight-blue":{felt:0x102b50,wood:0x080f1c,woodLight:0x17263d,gold:0xc9ad70,goldBright:0xf0d89b,cushion:0x0b1b31}
+    };
+    const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
+    let currentMode="DEFAULT_VIEW",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
+    let audioContext=null,audioEnabled=false,masterVolume=.35;
+    const clamp01=value=>Math.max(0,Math.min(1,value));
+    const cinematicEngine={
+      setMode(mode,playerIds=[]){
+        const next=String(mode||"DEFAULT_VIEW").toUpperCase();
+        const lightKey=({DEFAULT_VIEW:"NORMAL",SPIN_VIEW:"SPINNING",SELECTION_VIEW:"SELECTED"})[next]||next;
+        currentMode=lightingModes[lightKey]?lightKey:"NORMAL";
+        cameraTarget=cameraModes[next]||cameraModes.DEFAULT_VIEW;
+        lightTarget=lightingModes[currentMode];
+        const ids=Array.isArray(playerIds)?playerIds.filter(Boolean):[];
+        sceneRoot.querySelectorAll(".seat").forEach(seat=>seat.classList.toggle("cinematic-highlight",ids.includes(seat.dataset.playerId)));
+        bottleSweep.intensity=currentMode==="SPINNING"?1.1:(currentMode==="KISS_RESULT"||currentMode==="REFUSE_RESULT"?.3:0);
+      },
+      setTheme(name){
+        const preset=themePresets[name]?themePresets[name]:themePresets["royal-emerald"];
+        emeraldFelt.color.setHex(preset.felt);woodDark.color.setHex(preset.wood);woodPolished.color.setHex(preset.woodLight);
+        goldBase.color.setHex(preset.gold);goldMetal.color.setHex(preset.gold);goldBright.color.setHex(preset.goldBright);cushion.color.setHex(preset.cushion);
+      },
+      setAudioEnabled(enabled){
+        audioEnabled=!!enabled;
+        if(audioEnabled){
+          const AudioCtor=window.AudioContext||window.webkitAudioContext;
+          if(AudioCtor){try{audioContext=audioContext||new AudioCtor();audioContext.resume?.();}catch(_){audioEnabled=false;}}
+          else audioEnabled=false;
+        }
+        return audioEnabled;
+      },
+      setVolume(value){masterVolume=clamp01(Number(value)||0);},
+      playSound(name){
+        if(!audioEnabled||!audioContext||masterVolume<=0)return;
+        const notes=soundFrequencies[String(name||"").toUpperCase()]||[];
+        const now=audioContext.currentTime;
+        notes.forEach((frequency,index)=>{
+          const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+          oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now+index*.045);
+          gain.gain.setValueAtTime(.0001,now+index*.045);
+          gain.gain.exponentialRampToValueAtTime(Math.max(.0002,masterVolume*.055),now+.025+index*.045);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+.24+index*.045);
+          oscillator.connect(gain);gain.connect(audioContext.destination);
+          oscillator.start(now+index*.045);oscillator.stop(now+.27+index*.045);
+        });
+      },
+      update(dt,now){
+        const factor=prefersReducedMotion?1:1-Math.exp(-dt*3.8);
+        camera.position.x+=(cameraTarget.x-camera.position.x)*factor;
+        camera.position.y+=(cameraTarget.y-camera.position.y)*factor;
+        camera.position.z+=(cameraTarget.z-camera.position.z)*factor;
+        camera.lookAt(0,cameraTarget.lookY,0);
+        key.intensity+=(lightTarget.key-key.intensity)*factor;
+        rimLight.intensity+=(lightTarget.rim-rimLight.intensity)*factor;
+        goldLight.intensity+=(lightTarget.gold-goldLight.intensity)*factor;
+        key.color.lerp(new THREE.Color(lightTarget.keyColor),factor);
+        rimLight.color.lerp(new THREE.Color(lightTarget.rimColor),factor);
+        goldLight.color.lerp(new THREE.Color(lightTarget.goldColor),factor);
+        if(currentMode==="SPINNING"){
+          bottleSweep.position.x=Math.sin(now*.004)*1.8;
+          bottleSweep.position.z=Math.cos(now*.004)*1.3;
+          bottleSweep.intensity=.65+Math.sin(now*.006)*.35;
+        }else bottleSweep.intensity+=(0-bottleSweep.intensity)*factor;
+      }
+    };
+    window.AurexCinematicEngine=cinematicEngine;
+    let savedTheme="royal-emerald",savedVolume=35;
+    try{savedTheme=localStorage.getItem("aurex_table_theme_v1")||savedTheme;}catch(_){}
+    cinematicEngine.setTheme(savedTheme);
+    const volumeControl=document.getElementById("audio-volume");
+    if(volumeControl)savedVolume=Number(volumeControl.value)||35;
+    cinematicEngine.setVolume(savedVolume/100);
     let spinSeen=false;
     const frame=()=>{
       raf=requestAnimationFrame(frame);
@@ -1971,6 +2077,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       const roundActive=sceneRoot.classList.contains("round-active");
       bottle.visible=!roundActive;
       dust.rotation.y+=dt*.025;
+      cinematicEngine.update(dt,now);
       renderer.render(scene,camera);
     };
     frame();
