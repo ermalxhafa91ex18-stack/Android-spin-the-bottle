@@ -1035,7 +1035,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
   const renderGameModeControls = () => {
     if (!room) return;
     const isOwner = room.ownerId === myPlayerId;
-    if (roomModeControl) roomModeControl.hidden = !isOwner;
+    if (roomModeControl) roomModeControl.hidden = !(isOwner && ["CLASSIC","TRUTH_OR_DARE"].includes(room.gameMode || "CLASSIC"));
     if (truthDareHistoryButton) truthDareHistoryButton.hidden = room.gameMode !== "TRUTH_OR_DARE";
     if (roomGameMode) {
       roomGameMode.value = room.gameMode === "TRUTH_OR_DARE" ? "TRUTH_OR_DARE" : "CLASSIC";
