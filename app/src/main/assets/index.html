@@ -2033,15 +2033,16 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       "midnight-blue":{felt:0x102b50,wood:0x080f1c,woodLight:0x17263d,gold:0xc9ad70,goldBright:0xf0d89b,cushion:0x0b1b31}
     };
     const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
-    let currentMode="NORMAL",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
+    let currentMode="NORMAL",activeCameraMode="DEFAULT_VIEW",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
     let audioContext=null,audioEnabled=false,masterVolume=.35;
     const clamp01=value=>Math.max(0,Math.min(1,value));
     const cinematicEngine={
-      resize(narrow){cameraModes.DEFAULT_VIEW=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12};cameraModes.SPIN_VIEW=narrow?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2};cameraModes.SELECTION_VIEW=narrow?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16};cameraModes.KISS_RESULT=narrow?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18};cameraModes.REFUSE_RESULT=cameraModes.KISS_RESULT;if(currentMode==="NORMAL")cameraTarget=cameraModes.DEFAULT_VIEW;},
+      resize(narrow){cameraModes.DEFAULT_VIEW=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12};cameraModes.SPIN_VIEW=narrow?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2};cameraModes.SELECTION_VIEW=narrow?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16};cameraModes.KISS_RESULT=narrow?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18};cameraModes.REFUSE_RESULT=cameraModes.KISS_RESULT;cameraTarget=cameraModes[activeCameraMode]||cameraModes.DEFAULT_VIEW;},
       setMode(mode,playerIds=[]){
         const next=String(mode||"DEFAULT_VIEW").toUpperCase();
         const lightKey=({DEFAULT_VIEW:"NORMAL",SPIN_VIEW:"SPINNING",SELECTION_VIEW:"SELECTED"})[next]||next;
         currentMode=lightingModes[lightKey]?lightKey:"NORMAL";
+        activeCameraMode=next;
         cameraTarget=cameraModes[next]||cameraModes.DEFAULT_VIEW;
         lightTarget=lightingModes[currentMode];
         const ids=Array.isArray(playerIds)?playerIds.filter(Boolean):[];
