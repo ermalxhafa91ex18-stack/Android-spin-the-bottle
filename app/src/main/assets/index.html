@@ -2012,10 +2012,10 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const prefersReducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const cameraModes={
       DEFAULT_VIEW:sceneRoot.clientWidth<650?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12},
-      SPIN_VIEW:{x:0,y:8.75,z:13.1,lookY:.2},
-      SELECTION_VIEW:{x:0,y:9.0,z:13.7,lookY:.16},
-      KISS_RESULT:{x:0,y:8.95,z:13.8,lookY:.18},
-      REFUSE_RESULT:{x:0,y:8.95,z:13.8,lookY:.18}
+      SPIN_VIEW:sceneRoot.clientWidth<650?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2},
+      SELECTION_VIEW:sceneRoot.clientWidth<650?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16},
+      KISS_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18},
+      REFUSE_RESULT:sceneRoot.clientWidth<650?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18}
     };
     const lightingModes={
       NORMAL:{key:2.0,rim:9,gold:7,keyColor:0xffe9c7,rimColor:0x39d6c0,goldColor:0xffc66d},
@@ -2037,7 +2037,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     let audioContext=null,audioEnabled=false,masterVolume=.35;
     const clamp01=value=>Math.max(0,Math.min(1,value));
     const cinematicEngine={
-      resize(narrow){cameraModes.DEFAULT_VIEW=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12};if(currentMode==="NORMAL")cameraTarget=cameraModes.DEFAULT_VIEW;},
+      resize(narrow){cameraModes.DEFAULT_VIEW=narrow?{x:0,y:11.6,z:16.0,lookY:.12}:{x:0,y:9.2,z:13.4,lookY:.12};cameraModes.SPIN_VIEW=narrow?{x:0,y:10.8,z:16.4,lookY:.2}:{x:0,y:8.75,z:13.1,lookY:.2};cameraModes.SELECTION_VIEW=narrow?{x:0,y:11.1,z:16.7,lookY:.16}:{x:0,y:9.0,z:13.7,lookY:.16};cameraModes.KISS_RESULT=narrow?{x:0,y:11.2,z:16.8,lookY:.18}:{x:0,y:8.95,z:13.8,lookY:.18};cameraModes.REFUSE_RESULT=cameraModes.KISS_RESULT;if(currentMode==="NORMAL")cameraTarget=cameraModes.DEFAULT_VIEW;},
       setMode(mode,playerIds=[]){
         const next=String(mode||"DEFAULT_VIEW").toUpperCase();
         const lightKey=({DEFAULT_VIEW:"NORMAL",SPIN_VIEW:"SPINNING",SELECTION_VIEW:"SELECTED"})[next]||next;
