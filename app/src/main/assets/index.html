@@ -997,6 +997,8 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     if (prompt) prompt.textContent = choosing ? "The bottle selected you. Choose Truth or Dare." : String(challenge.prompt || "Your challenge is ready.");
     if (truthDareChoiceArea) truthDareChoiceArea.hidden = !(choosing && isTarget);
     if (area) area.hidden = choosing || !isTarget;
+    const answerInput = challengePanel.querySelector("#game-mode-answer");
+    if (answerInput) answerInput.hidden = truthMode || dareMode;
     if (close) close.hidden = isTarget;
     const card = challengePanel.querySelector(".game-mode-card");
     card?.classList.toggle("truth-card", truthMode && !choosing);
@@ -1043,8 +1045,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
     }
   };
   challengePanel?.querySelector("#game-mode-done")?.addEventListener("click", () => {
-    const value=challengePanel.querySelector("#game-mode-answer")?.value.trim()||"DONE";
-    sendRoomAction({type:"challenge-answer",response:value});
+    sendRoomAction({type:"challenge-answer",response:"DONE"});
   });
   challengePanel?.querySelector("#game-mode-pass")?.addEventListener("click", () => sendRoomAction({type:"challenge-answer",response:"PASS"}));
   challengePanel?.querySelector("#game-mode-close")?.addEventListener("click", () => showGameModeChallenge(null));
@@ -2419,6 +2420,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .truth-dare-choice-area button:active{transform:scale(.97)}
 #truth-dare-truth{background:linear-gradient(145deg,#174fbd,#071c53);box-shadow:0 0 22px #3179ff55}
 #truth-dare-dare{background:linear-gradient(145deg,#a51f3d,#4b091a);box-shadow:0 0 22px #f02e4d44}
+.game-mode-card{animation:truth-dare-card-in .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes truth-dare-card-in{from{opacity:0;transform:perspective(900px) rotateY(-12deg) scale(.94)}to{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
 .game-mode-card.truth-card{background:linear-gradient(145deg,#102c61,#050e25);border-color:#d7b46a;box-shadow:0 22px 70px #000d,0 0 28px #286cff55}
 .game-mode-card.dare-card{background:linear-gradient(145deg,#65152a,#1a0711);border-color:#d7b46a;box-shadow:0 22px 70px #000d,0 0 28px #e52b4b55}
 .truth-dare-history{position:fixed;z-index:145;inset:0;display:grid;place-items:center;padding:18px;background:#020711dd}
@@ -2429,6 +2432,6 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 .truth-dare-history-item{padding:10px 0;border-bottom:1px solid #ffffff20}
 .truth-dare-history-item strong{font-size:11px;color:#f3d99b}
 .truth-dare-history-item p{margin:5px 0 0;font-size:13px;line-height:1.4}
-@media(prefers-reduced-motion:reduce){.truth-dare-choice-area button{transition:none}}
+@media(prefers-reduced-motion:reduce){.truth-dare-choice-area button{transition:none}.game-mode-card{animation:none}}
 </style>
 </body></html>
