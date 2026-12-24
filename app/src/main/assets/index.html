@@ -1968,7 +1968,8 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
       const narrow=w<650;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,maxPixelRatio));camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);camera.lookAt(0,.12,0);window.AurexCinematicEngine?.resize?.(narrow);
     };
-    if("ResizeObserver"in window)new ResizeObserver(resize).observe(sceneRoot);else window.addEventListener("resize",resize);
+    let resizeObserver=null;
+    if("ResizeObserver"in window){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(sceneRoot);}else window.addEventListener("resize",resize);
     resize();
     const prefersReducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const cameraModes={
@@ -2097,11 +2098,23 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       cinematicEngine.update(dt,now);
       renderer.render(scene,camera);
     };
+    sceneRoot.classList.add("spin3d-ready");
     frame();
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&& !raf)frame();});
-    window.addEventListener("pagehide",()=>{if(raf)cancelAnimationFrame(raf);raf=0;});
+    window.addEventListener("pagehide",()=>{
+      if(raf)cancelAnimationFrame(raf);raf=0;
+      resizeObserver?.disconnect();window.removeEventListener("resize",resize);
+      const geometries=new Set(),materials=new Set();
+      scene?.traverse(object=>{
+        if(object.geometry&&!geometries.has(object.geometry)){geometries.add(object.geometry);object.geometry.dispose();}
+        const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
+        list.forEach(material=>{if(!materials.has(material)){materials.add(material);material.dispose();}});
+      });
+      environmentMap.dispose();renderer.dispose();
+    });
   }catch(error){
     console.error("3D scene initialization failed:",error);
+    if(renderer)renderer.dispose();
     canvas.remove();
     sceneRoot.classList.remove("spin3d-ready");
   }
@@ -2143,4 +2156,10 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 <style id="aurex-progression-ui">
 .level-badge{display:inline-flex;align-items:center;justify-content:center;min-height:14px;margin-top:1px;padding:1px 6px;border:1px solid #d7b46a66;border-radius:20px;background:linear-gradient(120deg,#d7b46a22,#fff0);color:#f3d99b;font-size:8px;font-weight:900;letter-spacing:.08em;text-shadow:none}
 @media(max-width:650px){.level-badge{font-size:7px;min-height:12px;padding:1px 5px}}
+</style>
+
+<style id="aurex-3d-fallback">
+.scene:not(.spin3d-ready)>.table{opacity:1!important;pointer-events:auto!important}
+.scene:not(.spin3d-ready)>.bottle-wrap{opacity:1!important;pointer-events:auto!important}
+.scene:not(.spin3d-ready)>.center-mark{opacity:1!important}
 </style>
