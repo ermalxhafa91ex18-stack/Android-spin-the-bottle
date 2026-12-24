@@ -2186,7 +2186,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 <script id="aurex-chat-collapse">
 (()=>{const panel=document.getElementById("room-chat"),button=document.getElementById("chat-collapse");if(!panel||!button)return;button.addEventListener("click",()=>{const collapsed=panel.classList.toggle("collapsed");button.setAttribute("aria-expanded",String(!collapsed));button.textContent=collapsed?"OPEN CHAT":"MINIMIZE";});})();
 </script>
-</body></html>
+
 <style id="aurex-cinematic-ui">
 .reaction-toolbar{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2.4vw,12px);min-height:25px;flex:0 0 25px}
 .reaction-toolbar button{width:29px;height:25px;padding:0;border:1px solid #d7b46a35;border-radius:9px;background:#ffffff0a;font-size:16px;line-height:1;cursor:pointer}
@@ -2249,3 +2249,6 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 <style id="aurex-graphics-settings">
 .graphics-settings{margin-top:15px;padding-top:13px;border-top:1px solid #d7b46a33}.graphics-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.graphics-options button{min-height:34px;border:1px solid #d7b46a55;border-radius:9px;background:#081321;color:#d8c69e;font-size:9px;font-weight:900}.graphics-options button.active{border-color:#f3d99b;background:#d7b46a22;box-shadow:0 0 0 1px #f3d99b55}
 </style>
+
+<script src="social-world.js"></script>
+</body></html>
