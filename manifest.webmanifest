@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "AUREX Spin the Bottle",
+  "short_name": "AUREX",
+  "description": "AUREX Spin the Bottle social game",
+  "lang": "sq",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d19",
+  "theme_color": "#080d19",
+  "icons": [
+    { "src": "./aurex-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
