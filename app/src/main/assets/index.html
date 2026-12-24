@@ -2021,7 +2021,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
       "midnight-blue":{felt:0x102b50,wood:0x080f1c,woodLight:0x17263d,gold:0xc9ad70,goldBright:0xf0d89b,cushion:0x0b1b31}
     };
     const soundFrequencies={BOTTLE_START:[440,554],BOTTLE_STOP:[660,880],PLAYER_SELECTED:[587],VOTE_SUBMITTED:[520],KISS_RESULT:[523,659,784],REFUSE_RESULT:[392,440],GIFT_RECEIVED:[784,988],MESSAGE_RECEIVED:[587]};
-    let currentMode="DEFAULT_VIEW",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
+    let currentMode="NORMAL",cameraTarget=cameraModes.DEFAULT_VIEW,lightTarget=lightingModes.NORMAL;
     let audioContext=null,audioEnabled=false,masterVolume=.35;
     const clamp01=value=>Math.max(0,Math.min(1,value));
     const cinematicEngine={
@@ -2087,6 +2087,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     window.AurexCinematicEngine=cinematicEngine;
     let savedTheme="royal-emerald",savedVolume=35;
     try{savedTheme=localStorage.getItem("aurex_table_theme_v1")||savedTheme;}catch(_){}
+    if(!themePresets[savedTheme])savedTheme="royal-emerald";
     cinematicEngine.setTheme(savedTheme);
     document.querySelectorAll(".theme-option").forEach(button=>button.classList.toggle("active",button.dataset.theme===savedTheme));
     const volumeControl=document.getElementById("audio-volume");
