@@ -159,7 +159,14 @@ class MainActivity : Activity() {
             connectGameWithInvite(playerId, playerName, guestToken, roomId, photo, "")
 
         @JavascriptInterface
-        fun connectGameWithInvite(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, invitationToken: String): Boolean {
+        fun connectGameWithInvite(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, invitationToken: String): Boolean =
+            connectGameInternal(playerId, playerName, guestToken, roomId, photo, invitationToken, "")
+
+        @JavascriptInterface
+        fun connectGameMode(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, gameMode: String): Boolean =
+            connectGameInternal(playerId, playerName, guestToken, roomId, photo, "", gameMode)
+
+        private fun connectGameInternal(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, invitationToken: String, gameMode: String): Boolean {
             val endpoint = BuildConfig.GAME_SERVER_URL.trim()
             if (!endpoint.startsWith("wss://") && !endpoint.startsWith("ws://")) {
                 notifyGameStatus("GAME_SERVER_URL nuk është konfiguruar.")
@@ -182,6 +189,7 @@ class MainActivity : Activity() {
                             .put("guestToken", guestToken)
                         if (isSupportedPlayerPhoto(photo)) join.put("photo", photo)
                         if (invitationToken.length in 32..128) join.put("invitationToken", invitationToken)
+                        if (gameMode in setOf("TRUTH", "DARE", "MYSTERY", "SPECIAL_SPIN", "SURPRISE")) join.put("gameMode", gameMode)
                         val requestedRoomId = roomId.trim()
                         if (requestedRoomId.isNotEmpty()) {
                             try {
