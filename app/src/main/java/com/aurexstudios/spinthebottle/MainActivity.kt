@@ -126,7 +126,11 @@ class MainActivity : Activity() {
         fun getPersistentDeviceId(): String = Settings.Secure.getString(this@MainActivity.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
 
         @JavascriptInterface
-        fun connectGame(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String): Boolean {
+        fun connectGame(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String): Boolean =
+            connectGameWithInvite(playerId, playerName, guestToken, roomId, photo, "")
+
+        @JavascriptInterface
+        fun connectGameWithInvite(playerId: String, playerName: String, guestToken: String, roomId: String, photo: String, invitationToken: String): Boolean {
             val endpoint = BuildConfig.GAME_SERVER_URL.trim()
             if (!endpoint.startsWith("wss://") && !endpoint.startsWith("ws://")) {
                 notifyGameStatus("GAME_SERVER_URL nuk është konfiguruar.")
@@ -148,6 +152,7 @@ class MainActivity : Activity() {
                             .put("capacity", 6)
                             .put("guestToken", guestToken)
                         if (isSupportedPlayerPhoto(photo)) join.put("photo", photo)
+                        if (invitationToken.length in 32..128) join.put("invitationToken", invitationToken)
                         val requestedRoomId = roomId.trim()
                         if (requestedRoomId.isNotEmpty()) {
                             try {
