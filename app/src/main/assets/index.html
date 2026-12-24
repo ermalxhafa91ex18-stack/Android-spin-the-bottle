@@ -1782,7 +1782,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.12;
     scene=new THREE.Scene();
-    camera=new THREE.PerspectiveCamera(35,1,.1,80);
+    camera=new THREE.PerspectiveCamera(40,1,.1,80);
     camera.position.set(0,9.7,15.2);
     camera.lookAt(0,.05,0);
     scene.add(new THREE.HemisphereLight(0xc9e8ff,0x17251c,2.0));
@@ -1791,31 +1791,74 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     key.shadow.mapSize.set(1024,1024);
     key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;
     key.shadow.bias=-.00025;scene.add(key);
-    const rimLight=new THREE.PointLight(0x39d6c0,17,12,2);
+    const rimLight=new THREE.PointLight(0x39d6c0,9,12,2);
     rimLight.position.set(4,3,-3);scene.add(rimLight);
-    const goldLight=new THREE.PointLight(0xffc66d,12,10,2);
+    const goldLight=new THREE.PointLight(0xffc66d,7,10,2);
     goldLight.position.set(-4,2,4);scene.add(goldLight);
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(6.8,96),new THREE.MeshStandardMaterial({color:0x08131b,roughness:.92,metalness:.05}));
-    floor.rotation.x=-Math.PI/2;floor.position.y=-.42;floor.receiveShadow=true;scene.add(floor);
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.42,.52,96),new THREE.MeshStandardMaterial({color:0x24150f,roughness:.3,metalness:.55}));
-    base.position.y=-.02;base.scale.z=.78;base.castShadow=true;base.receiveShadow=true;scene.add(base);
-    const rim=new THREE.Mesh(new THREE.CylinderGeometry(3.72,3.72,.48,128),new THREE.MeshStandardMaterial({color:0x59371e,roughness:.27,metalness:.72}));
-    rim.position.y=.25;rim.scale.z=.78;rim.castShadow=true;rim.receiveShadow=true;scene.add(rim);
-    const goldEdge=new THREE.Mesh(new THREE.TorusGeometry(3.66,.045,12,128),new THREE.MeshStandardMaterial({color:0xe5bd6c,metalness:.86,roughness:.2}));
-    goldEdge.rotation.x=Math.PI/2;goldEdge.position.y=.50;goldEdge.scale.z=.78;scene.add(goldEdge);
-    const felt=new THREE.Mesh(new THREE.CircleGeometry(3.59,128),new THREE.MeshStandardMaterial({color:0x0d604b,roughness:.94,metalness:.02}));
-    felt.rotation.x=-Math.PI/2;felt.position.y=.49;felt.receiveShadow=true;scene.add(felt);
-    const innerRing=new THREE.Mesh(new THREE.TorusGeometry(3.28,.014,8,128),new THREE.MeshStandardMaterial({color:0xd5b16c,metalness:.8,roughness:.32}));
-    innerRing.rotation.x=Math.PI/2;innerRing.position.y=.497;innerRing.scale.z=.78;scene.add(innerRing);
-    const emblem=new THREE.Group();emblem.position.y=.52;
-    const emblemRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.018,8,64),new THREE.MeshStandardMaterial({color:0xe4c47b,metalness:.78,roughness:.3,transparent:true,opacity:.8}));
-    emblemRing.rotation.x=Math.PI/2;emblem.add(emblemRing);
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4;
-      const spike=new THREE.Mesh(new THREE.ConeGeometry(.10,.42,4),new THREE.MeshStandardMaterial({color:0xe5c77e,metalness:.7,roughness:.3,transparent:true,opacity:.76}));
-      spike.position.set(Math.cos(a)*.62,.01,Math.sin(a)*.62);spike.rotation.z=Math.PI/2;spike.rotation.y=-a;emblem.add(spike);
-    }
-    scene.add(emblem);
+    // Floor and a lightweight soft contact shadow; no shadow-map acne.
+    const floor=new THREE.Mesh(
+      new THREE.CircleGeometry(7.2,96),
+      new THREE.MeshStandardMaterial({color:0x08131b,roughness:.96,metalness:0})
+    );
+    floor.rotation.x=-Math.PI/2;floor.position.y=-.43;scene.add(floor);
+    const tableShadow=new THREE.Mesh(
+      new THREE.CircleGeometry(4.25,96),
+      new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false})
+    );
+    tableShadow.rotation.x=-Math.PI/2;tableShadow.position.set(0,-.405,0);tableShadow.scale.z=.62;scene.add(tableShadow);
+
+    // Royal Emerald Table: one coherent elliptical stack with deliberate
+    // vertical separation between every layer (no coplanar surfaces).
+    const tableGroup=new THREE.Group();scene.add(tableGroup);
+    const makeLayer=(radiusX,radiusZ,height,centerY,material)=>{
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusX,radiusX,height,160,1,false),material);
+      mesh.scale.z=radiusZ/radiusX;
+      mesh.position.y=centerY;
+      mesh.frustumCulled=true;
+      tableGroup.add(mesh);
+      return mesh;
+    };
+    const woodDark=new THREE.MeshStandardMaterial({color:0x17110f,roughness:.34,metalness:.12});
+    const woodPolished=new THREE.MeshStandardMaterial({color:0x30221b,roughness:.25,metalness:.18});
+    const goldBase=new THREE.MeshStandardMaterial({color:0x80602d,roughness:.24,metalness:.86});
+    const cushion=new THREE.MeshStandardMaterial({color:0x111c1a,roughness:.58,metalness:.02});
+    const emeraldFelt=new THREE.MeshStandardMaterial({color:0x006b50,roughness:.94,metalness:0});
+    const goldMetal=new THREE.MeshStandardMaterial({color:0xd9b66f,roughness:.2,metalness:.92});
+    const goldBright=new THREE.MeshStandardMaterial({color:0xf5d991,roughness:.17,metalness:.94});
+    makeLayer(3.91,2.41,.24,.14,woodDark);       // underside: .02 .. .26
+    makeLayer(3.96,2.46,.105,.3125,woodPolished); // wood rail: .26 .. .365
+    makeLayer(3.99,2.49,.035,.3825,goldBase);     // gold reveal: .365 .. .400
+    makeLayer(3.85,2.35,.025,.4125,cushion);      // inset cushion: .400 .. .425
+    makeLayer(3.68,2.18,.035,.4425,emeraldFelt);  // felt: .425 .. .460
+
+    const addEllipseRing=(rx,rz,y,tube,material)=>{
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,tube,8,192),material);
+      ring.rotation.x=Math.PI/2;
+      ring.position.y=y;
+      ring.scale.set(rx,rz,1);
+      tableGroup.add(ring);
+      return ring;
+    };
+    addEllipseRing(3.96,2.46,.451,.024,goldBright);
+    addEllipseRing(3.35,1.94,.463,.008,goldBase);
+    addEllipseRing(3.24,1.84,.464,.004,goldMetal);
+
+    // Center medallion sits just above the felt; no intersecting faces.
+    const medallion=new THREE.Mesh(
+      new THREE.CylinderGeometry(.48,.48,.006,96),
+      new THREE.MeshStandardMaterial({color:0x004a3b,roughness:.82,metalness:.02})
+    );
+    medallion.position.y=.481;tableGroup.add(medallion);
+    const medallionRing=new THREE.Mesh(
+      new THREE.TorusGeometry(.44,.009,8,96),
+      goldMetal
+    );
+    medallionRing.rotation.x=Math.PI/2;medallionRing.position.y=.486;tableGroup.add(medallionRing);
+    const centerPoint=new THREE.Mesh(
+      new THREE.SphereGeometry(.045,20,16),
+      goldBright
+    );
+    centerPoint.position.set(0,.505,0);tableGroup.add(centerPoint);
     // Physically shaded glass bottle with an emerald inner core and gold label.
     bottle=new THREE.Group();bottle.position.set(0,.76,0);scene.add(bottle);
     const profile=[new THREE.Vector2(0,-1.15),new THREE.Vector2(.16,-1.15),new THREE.Vector2(.25,-1.02),new THREE.Vector2(.29,-.78),new THREE.Vector2(.29,.52),new THREE.Vector2(.25,.76),new THREE.Vector2(.13,.91),new THREE.Vector2(.105,1.08),new THREE.Vector2(.105,1.22),new THREE.Vector2(0,1.22)];
@@ -1841,7 +1884,7 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     const resize=()=>{
       const w=Math.max(1,sceneRoot.clientWidth),h=Math.max(1,sceneRoot.clientHeight);
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-      const narrow=w<650;camera.position.set(0,narrow?10.8:8.8,narrow?14.2:12.6);camera.lookAt(0,.08,0);
+      const narrow=w<650;camera.position.set(0,narrow?11.6:9.2,narrow?16.0:13.4);camera.lookAt(0,.12,0);
     };
     if("ResizeObserver"in window)new ResizeObserver(resize).observe(sceneRoot);else window.addEventListener("resize",resize);
     resize();
