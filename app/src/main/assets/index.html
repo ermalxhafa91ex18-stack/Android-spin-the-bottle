@@ -893,10 +893,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         levelBadge.title = String(player.levelTitle || "NEW PLAYER") + " · " + String(player.xp || 0) + " XP";
         name.textContent = player.isBot ? (player.id === "bot:arion" ? "Arion" : "Aurexa") : (player.name || "PLAYER");
         const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot && player.id !== "bot:arion" ? AUREXA_PHOTO : "");
-        avatar.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
-        avatar.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
-        avatar.style.backgroundSize = "cover";
-        avatar.style.backgroundPosition = "center 25%";
+        let photoLayer = avatar.querySelector(":scope > .avatar-photo");
+        let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
+        if (!photoLayer) { photoLayer = document.createElement("span"); photoLayer.className = "avatar-photo"; avatar.prepend(photoLayer); }
+        if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
+        photoLayer.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
+        fallbackLayer.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
+        fallbackLayer.hidden = !!playerPhoto;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         const frame = player.id === myPlayerId ? selectedAvatarFrame : player.frame;
         if (validAvatarFrames.includes(frame)) seat.classList.add("frame-" + frame);
@@ -904,10 +907,13 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         if (player.id === myPlayerId) seat.classList.add("me");
       } else {
         name.textContent = item?.status === "reserved" ? "RESERVED" : "";
-        avatar.textContent = item?.status === "reserved" ? "🙂" : "SIT";
-        avatar.style.backgroundImage = "none";
-        avatar.style.removeProperty("background-size");
-        avatar.style.removeProperty("background-position");
+        let photoLayer = avatar.querySelector(":scope > .avatar-photo");
+        let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
+        if (!photoLayer) { photoLayer = document.createElement("span"); photoLayer.className = "avatar-photo"; avatar.prepend(photoLayer); }
+        if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
+        photoLayer.style.backgroundImage = "none";
+        fallbackLayer.textContent = item?.status === "reserved" ? "🙂" : "SIT";
+        fallbackLayer.hidden = false;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         delete seat.dataset.playerId;
         seat.dataset.presence = "empty";
@@ -2346,70 +2352,61 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
 
 
 <style id="aurex-avatar-progress-fix">
-/* Compact player avatars; preserve the progress ring */
-.seat{overflow:visible}
+/* Avatar layers: unclipped wrapper, clipped photograph, independent timer and effects. */
+.seat{overflow:visible!important;isolation:isolate}
 .seat .avatar{
-  width:100px!important;
-  height:100px!important;
-  min-width:100px!important;
-  min-height:100px!important;
-  font-size:44px!important;
-  overflow:visible!important;
-  flex:0 0 100px!important;
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:clamp(82px,10vw,110px)!important;height:clamp(82px,10vw,110px)!important;
+  min-width:0!important;min-height:0!important;flex:0 1 auto!important;
+  padding:0!important;overflow:visible!important;isolation:isolate;
+  border:4px solid #d9b66f!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#172b3e,#081321)!important;
+  background-image:none!important;font-size:clamp(34px,4vw,48px)!important;
+  box-sizing:border-box!important;
 }
+.seat .avatar-photo{
+  position:absolute;inset:0;z-index:1;display:block;overflow:hidden;
+  border-radius:9px;background-position:center 25%;background-size:cover;background-repeat:no-repeat;
+}
+.seat .avatar-fallback{position:relative;z-index:2;line-height:1}
+.seat .avatar-fallback[hidden]{display:none!important}
+/* Ring is outside the photo clip and uses the rounded-square avatar silhouette. */
+.seat.turn .avatar::before,.seat.voting .avatar::before{
+  content:"";position:absolute;inset:-10px;z-index:5;pointer-events:none;
+  border-radius:19px;padding:4px;box-sizing:border-box;
+  background:conic-gradient(from -90deg,#35ed83 var(--turn-progress,100%),#ffffff25 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 5px #35ed83aa);
+  transition:background .08s linear;
+}
+.seat.turn .avatar::after,.seat.voting .avatar::after{content:none!important}
+.seat .avatar>.gift-burst,.seat .avatar>.avatar-decoration,.seat .avatar>img:not(.avatar-photo){
+  position:absolute;z-index:8;max-width:none;overflow:visible;pointer-events:auto;
+}
+.seat .avatar>.gift-burst{z-index:9}
 .seat.open-seat .avatar{
-  width:52px!important;height:52px!important;
-  min-width:52px!important;min-height:52px!important;
-  flex:0 0 52px!important;font-size:14px!important;
+  width:clamp(44px,5vw,54px)!important;height:clamp(44px,5vw,54px)!important;
+  min-width:0!important;min-height:0!important;flex:0 1 auto!important;
+  border-style:dashed!important;font-size:13px!important;
 }
 .seat.round-focus .avatar{
-  width:100px!important;height:100px!important;
-  min-width:100px!important;min-height:100px!important;
-  flex-basis:100px!important;font-size:37px!important;
-}
-/* Keep the progress arc fully visible */
-.seat.turn .avatar::after,
-.seat.voting .avatar::after{
-  inset:-6px!important;
-  padding:4px!important;
-  border-radius:18px!important;
-  box-sizing:border-box!important;
-  z-index:3!important;
+  width:clamp(82px,10vw,110px)!important;height:clamp(82px,10vw,110px)!important;
+  min-width:0!important;min-height:0!important;flex:0 1 auto!important;
+  font-size:clamp(34px,4vw,48px)!important;
 }
 @media(max-width:650px){
-  .seat{width:96px!important}
-  .seat .avatar{
-    width:100px!important;height:100px!important;
-    min-width:100px!important;min-height:100px!important;
-    flex:0 0 100px!important;font-size:44px!important;
-  }
-  .seat.open-seat .avatar{
-    width:48px!important;height:48px!important;
-    min-width:48px!important;min-height:48px!important;
-    flex-basis:48px!important;font-size:13px!important;
-  }
-  .seat.round-focus .avatar{
-    width:100px!important;height:100px!important;
-    min-width:100px!important;min-height:100px!important;
-    flex-basis:100px!important;font-size:44px!important;
-  }
+  .seat{width:clamp(88px,25vw,112px)!important;gap:3px!important}
+  .seat .avatar{width:clamp(82px,22vw,94px)!important;height:clamp(82px,22vw,94px)!important}
+  .seat.open-seat .avatar{width:48px!important;height:48px!important}
+  .seat.round-focus .avatar{width:clamp(82px,22vw,94px)!important;height:clamp(82px,22vw,94px)!important}
+  .seat .name{max-width:100%!important}
 }
 @media(max-width:380px),(max-height:620px){
-  .seat .avatar{
-    width:100px!important;height:100px!important;
-    min-width:100px!important;min-height:100px!important;
-    flex:0 0 100px!important;font-size:44px!important;
-  }
-  .seat.open-seat .avatar{
-    width:46px!important;height:46px!important;
-    min-width:46px!important;min-height:46px!important;
-    flex-basis:46px!important;font-size:12px!important;
-  }
-  .seat.round-focus .avatar{
-    width:100px!important;height:100px!important;
-    min-width:100px!important;min-height:100px!important;
-    flex-basis:100px!important;font-size:44px!important;
-  }
+  .seat{width:clamp(78px,23vw,96px)!important}
+  .seat .avatar{width:clamp(76px,21vw,84px)!important;height:clamp(76px,21vw,84px)!important}
+  .seat.round-focus .avatar{width:clamp(76px,21vw,84px)!important;height:clamp(76px,21vw,84px)!important}
+  .seat.open-seat .avatar{width:44px!important;height:44px!important}
 }
 </style>
 
