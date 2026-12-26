@@ -895,9 +895,9 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot && player.id !== "bot:arion" ? AUREXA_PHOTO : "");
         let photoLayer = avatar.querySelector(":scope > .avatar-photo");
         let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
-        if (!photoLayer) { avatar.textContent = ""; photoLayer = document.createElement("span"); photoLayer.className = "avatar-photo"; avatar.prepend(photoLayer); }
+        if (!photoLayer) { avatar.textContent = ""; photoLayer = document.createElement("img"); photoLayer.className = "avatar-photo"; photoLayer.alt = ""; photoLayer.draggable = false; avatar.prepend(photoLayer); }
         if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
-        photoLayer.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
+        photoLayer.src = playerPhoto || ""; photoLayer.hidden = !playerPhoto;
         fallbackLayer.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
         fallbackLayer.hidden = !!playerPhoto;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
@@ -911,7 +911,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
         if (!photoLayer) { avatar.textContent = ""; photoLayer = document.createElement("span"); photoLayer.className = "avatar-photo"; avatar.prepend(photoLayer); }
         if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
-        photoLayer.style.backgroundImage = "none";
+        photoLayer.removeAttribute("src"); photoLayer.hidden = true;
         fallbackLayer.textContent = item?.status === "reserved" ? "🙂" : "SIT";
         fallbackLayer.hidden = false;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
@@ -2365,9 +2365,10 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
   box-sizing:border-box!important;
 }
 .seat .avatar-photo{
-  position:absolute;inset:0;z-index:1;display:block;overflow:hidden;
-  border-radius:9px;background-position:center 25%;background-size:cover;background-repeat:no-repeat;
+  position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
+  overflow:hidden;border-radius:9px;object-fit:cover;object-position:center 25%;
 }
+.seat .avatar-photo[hidden]{display:none!important}
 .seat .avatar-fallback{position:relative;z-index:2;line-height:1}
 .seat .avatar-fallback[hidden]{display:none!important}
 /* Ring is outside the photo clip and uses the rounded-square avatar silhouette. */
