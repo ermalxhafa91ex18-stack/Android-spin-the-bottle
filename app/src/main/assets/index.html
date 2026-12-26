@@ -893,10 +893,14 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         levelBadge.title = String(player.levelTitle || "NEW PLAYER") + " · " + String(player.xp || 0) + " XP";
         name.textContent = player.isBot ? (player.id === "bot:arion" ? "Arion" : "Aurexa") : (player.name || "PLAYER");
         const playerPhoto = typeof player.photo === "string" && /^(?:https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/.test(player.photo) ? player.photo : (player.isBot && player.id !== "bot:arion" ? AUREXA_PHOTO : "");
-        avatar.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
-        avatar.style.backgroundImage = playerPhoto ? 'url("' + playerPhoto + '")' : "none";
-        avatar.style.backgroundSize = "cover";
-        avatar.style.backgroundPosition = "center 25%";
+        let photoLayer = avatar.querySelector(":scope > .avatar-photo");
+        let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
+        if (!photoLayer) { avatar.textContent = ""; photoLayer = document.createElement("img"); photoLayer.className = "avatar-photo"; photoLayer.alt = ""; photoLayer.draggable = false; avatar.prepend(photoLayer); }
+        if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
+        photoLayer.src = playerPhoto || "";
+        photoLayer.hidden = !playerPhoto;
+        fallbackLayer.textContent = playerPhoto ? "" : (player.id === "bot:arion" ? "🤵🏻" : avatarFaces[Number.isInteger(player.avatarId) ? player.avatarId % avatarFaces.length : index]);
+        fallbackLayer.hidden = !!playerPhoto;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         const frame = player.id === myPlayerId ? selectedAvatarFrame : player.frame;
         if (validAvatarFrames.includes(frame)) seat.classList.add("frame-" + frame);
@@ -904,10 +908,14 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse
         if (player.id === myPlayerId) seat.classList.add("me");
       } else {
         name.textContent = item?.status === "reserved" ? "RESERVED" : "";
-        avatar.textContent = item?.status === "reserved" ? "🙂" : "SIT";
-        avatar.style.backgroundImage = "none";
-        avatar.style.removeProperty("background-size");
-        avatar.style.removeProperty("background-position");
+        let photoLayer = avatar.querySelector(":scope > .avatar-photo");
+        let fallbackLayer = avatar.querySelector(":scope > .avatar-fallback");
+        if (!photoLayer) { avatar.textContent = ""; photoLayer = document.createElement("img"); photoLayer.className = "avatar-photo"; photoLayer.alt = ""; photoLayer.draggable = false; avatar.prepend(photoLayer); }
+        if (!fallbackLayer) { fallbackLayer = document.createElement("span"); fallbackLayer.className = "avatar-fallback"; avatar.appendChild(fallbackLayer); }
+        photoLayer.removeAttribute("src");
+        photoLayer.hidden = true;
+        fallbackLayer.textContent = item?.status === "reserved" ? "🙂" : "SIT";
+        fallbackLayer.hidden = false;
         seat.classList.remove("frame-bronze","frame-silver","frame-gold","frame-royal","frame-diamond","frame-emerald","frame-black-diamond");
         delete seat.dataset.playerId;
         seat.dataset.presence = "empty";
@@ -2421,6 +2429,10 @@ body:before{background:radial-gradient(ellipse at 50% 50%,transparent 30%,#02050
     flex-basis:90px!important;font-size:40px!important;
   }
 }
+.seat .avatar-photo{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;overflow:hidden;border-radius:9px;object-fit:cover;object-position:center 25%}
+.seat .avatar-photo[hidden]{display:none!important}
+.seat .avatar-fallback{position:relative;z-index:2;line-height:1}
+.seat .avatar-fallback[hidden]{display:none!important}
 </style>
 
 <script src="social-world.js"></script>
